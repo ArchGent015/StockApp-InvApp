@@ -1,0 +1,116 @@
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.portal-shell {
+  display: flex;
+  flex-direction: row;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.portal-rail {
+  display: none;
+}
+
+.portal-tab {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.55rem 0.2rem;
+  border-radius: 0.65rem;
+  font-size: 10px;
+  line-height: 1.15;
+  font-weight: 600;
+  color: rgba(224, 242, 254, 0.85);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  text-align: center;
+}
+
+.portal-tab:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.portal-tab.active {
+  background: linear-gradient(180deg, rgba(125, 211, 252, 0.28) 0%, rgba(255, 255, 255, 0.14) 100%);
+  border-color: rgba(186, 230, 253, 0.45);
+  color: #ffffff;
+  box-shadow: inset 3px 0 0 #7dd3fc, 0 2px 8px rgba(8, 47, 73, 0.25);
+}
+
+.portal-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #f1f5f9;
+}
+
+.module-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #f1f5f9;
+  display: none;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.module-frame.active {
+  display: block;
+  animation: mjmModuleEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes mjmModuleEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.996);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+}
+
+.sync-toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0.65rem 0.95rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  box-shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.45);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 100;
+}
+
+.sync-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}

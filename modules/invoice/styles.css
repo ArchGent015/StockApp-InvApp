@@ -1,0 +1,2626 @@
+    @media screen {
+            html, body { max-width: 100%; overflow-x: clip; }
+            #app-shell-wrap > div.flex-1 {
+                min-width: 0 !important;
+                max-width: 100%;
+                overflow-x: clip;
+            }
+            #view-dashboard,
+            #view-editor,
+            #view-buyers,
+            #view-products,
+            #view-rekap {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 80rem;
+                box-sizing: border-box;
+            }
+            #view-editor {
+                max-width: none !important;
+            }
+            #view-rekap .grid > *,
+            #view-dashboard .grid > *,
+            #view-buyers .grid > *,
+            #view-products .grid > * {
+                min-width: 0;
+            }
+        }
+        /* Pengaturan Khusus Tampilan Layar & Cetak (F4 Print Out) */
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* Input styling agar terlihat bersih seperti dokumen resmi namun tetap mudah diedit */
+        .doc-input {
+            background-color: transparent;
+            border: 1px dashed transparent;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+        }
+        .doc-input:hover, .doc-input:focus {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+            outline: none;
+        }
+        .doc-input-box {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            transition: all 0.15s ease;
+        }
+        .doc-input-box:hover {
+            border-color: #94a3b8;
+        }
+        .doc-input-box:focus {
+            background-color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+            outline: none;
+        }
+
+        /* Peningkatan UI/UX Editor Bagian Dalam Invoice (Khusus Layar) */
+        @media screen {
+            .editor-micro-label {
+                display: block;
+                font-size: 9.5px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: #64748b;
+                margin-bottom: 2px;
+                transition: color 0.15s ease;
+            }
+            .editor-field-group:focus-within .editor-micro-label {
+                color: #0284c7;
+            }
+            .signature-interactive-zone {
+                border: 1px dashed transparent;
+                border-radius: 0.75rem;
+                padding: 0.35rem 0.5rem;
+                transition: all 0.2s ease;
+            }
+            .signature-interactive-zone:hover {
+                border-color: #7dd3fc;
+                background-color: #f0f9ff;
+            }
+        }
+
+        /* Input khusus di dalam tabel agar jelas terlihat saat pengisian di layar */
+        .table-field-input {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 11px;
+            line-height: 1.35;
+            vertical-align: middle;
+            color: #0f172a;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .table-field-input:hover {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .table-field-input:focus {
+            background-color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 2.5px rgba(2, 132, 199, 0.16);
+            outline: none;
+        }
+
+        /* Keseragaman perataan vertikal & tata letak kolom dinamis di layar */
+        #invoice-items-table {
+            table-layout: auto;
+            width: 100%;
+            min-width: 680px;
+            box-sizing: border-box;
+            border-collapse: collapse;
+        }
+        #invoice-items-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: #102642;
+            color: #f8fafc;
+            border: 1px solid #1e3e68;
+            letter-spacing: 0.03em;
+            text-align: center !important;
+            padding: 8px 8px;
+        }
+        #view-editor .a4-paper table th,
+        #invoice-items-table th {
+            text-align: center !important;
+        }
+        .a4-paper thead th {
+            text-align: center !important;
+        }
+        #invoice-items-table th,
+        #invoice-items-table td {
+            vertical-align: middle;
+            line-height: 1.35;
+            box-sizing: border-box;
+            padding: 3px 5px;
+        }
+        #invoice-items-table tbody tr,
+        #invoice-items-table tfoot tr {
+            height: 29px;
+        }
+        #invoice-items-table tbody td {
+            border: 1px solid #cbd5e1;
+        }
+        #invoice-items-table .col-compact-num,
+        #invoice-items-table .col-qty,
+        #invoice-items-table .col-unit,
+        #invoice-items-table .col-net,
+        #invoice-items-table .col-netweight,
+        #invoice-items-table .col-grossweight,
+        #invoice-items-table .col-price,
+        #invoice-items-table .col-total,
+        #invoice-items-table th.no-print,
+        #invoice-items-table td.no-print {
+            width: 1%;
+            white-space: nowrap;
+        }
+        #invoice-items-table .col-desc {
+            width: auto;
+            min-width: 185px;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+        #invoice-items-table .col-spec {
+            width: 15%;
+            min-width: 96px;
+            max-width: 185px;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+        #invoice-items-table td.col-equal-spec-group input,
+        #invoice-items-table td.col-equal-spec-group select,
+        #invoice-items-table tfoot td.col-equal-spec-group select {
+            height: 28px;
+            min-height: 28px;
+            padding: 3px 6px;
+            font-size: 11px;
+            line-height: 1.35;
+            vertical-align: middle;
+            box-sizing: border-box;
+        }
+        #invoice-items-table td.col-spec textarea {
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 28px;
+            max-height: none;
+            padding: 4px 6px;
+            font-size: 11px;
+            line-height: 1.35;
+            vertical-align: middle;
+            box-sizing: border-box;
+            resize: vertical;
+            overflow-y: auto;
+        }
+        #invoice-items-table td.col-qty input,
+        #invoice-items-table td.col-net input {
+            min-width: 52px;
+            max-width: 110px;
+        }
+        #invoice-items-table td.col-unit select,
+        #invoice-items-table tfoot td.col-equal-spec-group select {
+            width: auto !important;
+            min-width: 62px !important;
+        }
+        #invoice-items-table td.col-desc textarea {
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 28px;
+            max-height: none;
+            padding: 4px 7px;
+            font-size: 11px;
+            line-height: 1.35;
+            vertical-align: middle;
+            box-sizing: border-box;
+            resize: vertical;
+            overflow-y: auto;
+        }
+        #invoice-items-table td:not(.col-equal-spec-group) input,
+        #invoice-items-table td:not(.col-equal-spec-group) select {
+            height: 28px;
+            min-height: 28px;
+            padding: 3px 6px;
+            font-size: 11px;
+            line-height: 1.35;
+            vertical-align: middle;
+        }
+        #invoice-items-table td.col-netweight input,
+        #invoice-items-table td.col-grossweight input {
+            min-width: 56px;
+            max-width: 115px;
+            padding: 3px 6px;
+        }
+        body.packing-list-mode #invoice-items-table thead th.col-netweight,
+        body.packing-list-mode #invoice-items-table thead th.col-grossweight {
+            text-align: center !important;
+        }
+        body.packing-list-mode #invoice-items-table td.col-netweight,
+        body.packing-list-mode #invoice-items-table td.col-grossweight,
+        body.packing-list-mode #invoice-items-table tfoot td.col-netweight,
+        body.packing-list-mode #invoice-items-table tfoot td.col-grossweight,
+        body.packing-list-mode #invoice-items-table td.col-netweight .print-mirror-text,
+        body.packing-list-mode #invoice-items-table td.col-grossweight .print-mirror-text,
+        body.packing-list-mode #invoice-items-table td.col-netweight .netweight-static-val {
+            text-align: right !important;
+        }
+        body.packing-list-mode #invoice-items-table td.col-netweight > div.no-print,
+        body.packing-list-mode #invoice-items-table td.col-grossweight > div.no-print {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 4px !important;
+            width: 100% !important;
+        }
+        body.packing-list-mode #invoice-items-table td.col-netweight input,
+        body.packing-list-mode #invoice-items-table td.col-grossweight input {
+            min-width: 60px;
+            max-width: 120px;
+            padding: 3px 6px !important;
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+        }
+        #invoice-items-table td.col-price input {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            padding: 3px 6px;
+            font-variant-numeric: tabular-nums;
+        }
+        #invoice-items-table td.col-total,
+        #invoice-items-table td.col-netweight,
+        #invoice-items-table td.col-grossweight,
+        #invoice-items-table tfoot td {
+            font-variant-numeric: tabular-nums;
+        }
+        #invoice-items-table tbody tr.product-group-start td {
+            border-top: 1px solid #cbd5e1;
+        }
+        #invoice-items-table tbody tr.variant-sub-row td {
+            background-color: #f8fafc;
+        }
+        #invoice-items-table tbody tr.variant-sub-row td.col-spec {
+            box-shadow: inset 3px 0 0 #0284c7;
+        }
+        #invoice-items-table tbody tr:hover td {
+            background-color: #f0f9ff;
+        }
+        #invoice-items-table tbody tr:hover td.product-merged-cell {
+            background-color: #f8fafc;
+        }
+        #invoice-items-table tfoot td {
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-top: 2px solid #102642;
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+        #container-lampiran-table thead th {
+            border: 1px solid #1e3e68;
+        }
+        #container-lampiran-table tbody td {
+            border: 1px solid #cbd5e1;
+        }
+        #container-lampiran-table tfoot td {
+            border: 1px solid #cbd5e1;
+            border-top: 2px solid #102642;
+        }
+        .row-action-btn {
+            opacity: 0.72;
+            transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+        }
+        tr:hover .row-action-btn,
+        .row-action-btn:focus {
+            opacity: 1;
+        }
+        #invoice-items-table td textarea {
+            line-height: 1.35;
+            vertical-align: middle;
+        }
+
+        /* Sembunyikan panah atas/bawah pada semua input angka di layar maupun cetak */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        /* Hilangkan scrollbar / tanda panah atas-bawah pada semua textarea di layar */
+        textarea {
+            overflow: hidden !important;
+            resize: none;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        textarea::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Kertas F4 Preview di Layar */
+        .a4-paper {
+            width: 100%;
+            max-width: 215mm;
+            min-height: 330mm;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.12);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+        }
+        .a4-paper > div:first-of-type:not(.absolute) {
+            flex: 1 0 auto;
+        }
+        .a4-paper > div:last-of-type {
+            margin-top: auto !important;
+            flex-shrink: 0;
+        }
+        @media screen and (max-width: 640px) {
+            html, body {
+                overflow-x: hidden;
+            }
+            .overflow-x-auto {
+                -webkit-overflow-scrolling: touch;
+            }
+            .a4-paper {
+                min-height: auto !important;
+                padding: 14px 12px !important;
+            }
+            #company-header-left {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 8px !important;
+            }
+            #company-header-left .min-w-0 {
+                width: 100% !important;
+            }
+            #company-logo-img {
+                max-height: 44px !important;
+                max-width: 140px !important;
+            }
+            #company-name-heading {
+                font-size: 1.15rem !important;
+                line-height: 1.25 !important;
+            }
+            #company-tagline-text {
+                white-space: normal !important;
+                line-height: 1.3 !important;
+            }
+            #company-contact-list > div {
+                width: 100%;
+                min-width: 0;
+            }
+            #company-contact-list input {
+                width: 100% !important;
+                min-width: 0 !important;
+                flex: 1 1 auto;
+            }
+            #app-main-header {
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+            #editor-toolbar-actions button {
+                padding-left: 8px !important;
+                padding-right: 8px !important;
+            }
+            #view-buyers, #view-products, #view-rekap, #view-dashboard {
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+                padding-top: 16px !important;
+                padding-bottom: 24px !important;
+            }
+            #view-editor {
+                padding-left: 6px !important;
+                padding-right: 6px !important;
+                padding-top: 12px !important;
+                padding-bottom: 24px !important;
+            }
+            /* Cegah auto-zoom Safari iOS pada input utama (login/pencarian/modal) */
+            #login-screen input,
+            #view-buyers input:not([type="checkbox"]),
+            #view-products input:not([type="checkbox"]),
+            #view-rekap input:not([type="checkbox"]) {
+                font-size: 16px;
+            }
+        }
+        @media screen and (max-width: 420px) {
+            #editor-toolbar-actions .mobile-hide-label {
+                display: none !important;
+            }
+            #app-main-header .inv-lang-btn {
+                padding-left: 6px !important;
+                padding-right: 6px !important;
+            }
+        }
+
+        /* ===================================================================== */
+        /* OPTIMASI UI SELULAR & LAYAR POTRAIT (SEMUA HALAMAN + TOMBOL JADI IKON) */
+        /* ===================================================================== */
+        @media screen and (max-width: 767px), screen and (orientation: portrait) and (max-width: 900px) {
+            /* Safe-area bawah untuk HP modern */
+            #view-dashboard, #view-editor, #view-buyers, #view-products, #view-rekap {
+                padding-bottom: max(1.75rem, env(safe-area-inset-bottom)) !important;
+            }
+
+            /* Header atas: semua tombol aksi menjadi ikon rapi dalam 1 baris */
+            #app-main-header {
+                height: 54px !important;
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+                gap: 6px !important;
+            }
+            #app-main-header #cloud-sync-pill {
+                display: none !important;
+            }
+            #editor-toolbar-actions {
+                gap: 5px !important;
+                max-width: calc(100vw - 134px) !important;
+                overflow-x: auto !important;
+                scrollbar-width: none;
+            }
+            #editor-toolbar-actions button {
+                width: 34px !important;
+                min-width: 34px !important;
+                height: 34px !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                justify-content: center !important;
+                border-radius: 10px !important;
+            }
+            #editor-toolbar-actions button > span {
+                display: none !important;
+            }
+            #editor-toolbar-actions button svg,
+            #editor-toolbar-actions button i {
+                margin: 0 !important;
+                width: 16px !important;
+                height: 16px !important;
+            }
+
+            /* Dashboard: judul + tombol ikon sejajar rapi */
+            #view-dashboard > div:first-child,
+            #view-buyers > div:first-child,
+            #view-products > div:first-child {
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                flex-wrap: nowrap !important;
+                gap: 10px !important;
+            }
+            /* Rekapitulasi mobile: judul full-width di atas, bar 5 tombol ikon rapi di bawah */
+            #view-rekap > div:first-child {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                justify-content: flex-start !important;
+                gap: 12px !important;
+            }
+            #view-rekap .rekap-action-toolbar {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                align-items: center !important;
+                gap: 8px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+                padding: 8px !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                border: 1px solid #e2e8f0 !important;
+                border-radius: 16px !important;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+            }
+            #view-rekap .rekap-action-toolbar > input[type="file"],
+            #view-rekap .rekap-toolbar-divider {
+                display: none !important;
+            }
+            #view-rekap .rekap-action-toolbar > button {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                height: 44px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                gap: 0 !important;
+                border-radius: 12px !important;
+                box-sizing: border-box !important;
+            }
+            #view-rekap .rekap-action-toolbar > button > span {
+                display: none !important;
+            }
+            #view-rekap .rekap-action-toolbar > button svg {
+                margin: 0 !important;
+                width: 19px !important;
+                height: 19px !important;
+                flex-shrink: 0 !important;
+            }
+            #rekap-quick-status-chips {
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+                width: 100% !important;
+                padding-bottom: 2px !important;
+                scrollbar-width: none;
+            }
+            #rekap-quick-status-chips::-webkit-scrollbar {
+                display: none;
+            }
+            #rekap-quick-status-chips button {
+                flex-shrink: 0 !important;
+                white-space: nowrap !important;
+            }
+            #view-dashboard > div:first-child > div:first-child,
+            #view-buyers > div:first-child > div:first-child,
+            #view-products > div:first-child > div:first-child,
+            #view-rekap > div:first-child > div:first-child {
+                min-width: 0 !important;
+                flex: 1 1 auto !important;
+            }
+            #view-dashboard h2,
+            #view-buyers h2,
+            #view-products h2,
+            #view-rekap h2 {
+                font-size: 1.2rem !important;
+                line-height: 1.25 !important;
+            }
+            #view-dashboard > div:first-child p,
+            #view-buyers > div:first-child p,
+            #view-products > div:first-child p,
+            #view-rekap > div:first-child p {
+                font-size: 0.72rem !important;
+                line-height: 1.35 !important;
+            }
+
+            /* Semua tombol aksi utama di header Dashboard, Buyers, Products, Rekap -> ikon persegi */
+            .mjm-mobile-icon-actions {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                width: auto !important;
+                gap: 6px !important;
+                flex-shrink: 0 !important;
+            }
+            .mjm-mobile-icon-actions button,
+            #view-buyers > div:first-child > button,
+            #view-products > div:first-child > button {
+                width: 38px !important;
+                min-width: 38px !important;
+                height: 38px !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                justify-content: center !important;
+                border-radius: 11px !important;
+            }
+            .mjm-mobile-icon-actions button > span,
+            #view-buyers > div:first-child > button > span,
+            #view-products > div:first-child > button > span {
+                display: none !important;
+            }
+            .mjm-mobile-icon-actions button svg,
+            #view-buyers > div:first-child > button svg,
+            #view-products > div:first-child > button svg {
+                margin: 0 !important;
+                width: 17px !important;
+                height: 17px !important;
+            }
+
+            /* Editor: tombol aksi tabel & lampiran kontainer jadi ikon rapi */
+            #view-editor button[onclick*="addItemRow"],
+            #view-editor button[onclick*="switchTab('products')"],
+            #view-editor button[onclick*="saveBankSettings"],
+            #view-editor button[onclick*="activateAndAddContainerRow"],
+            #view-editor button[onclick*="syncContainerFromInvoiceItems"],
+            #view-editor button[onclick*="confirmResetContainerLampiran"] {
+                width: 34px !important;
+                min-width: 34px !important;
+                height: 34px !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                justify-content: center !important;
+                border-radius: 9px !important;
+            }
+            #view-editor button[onclick*="addItemRow"] > span,
+            #view-editor button[onclick*="switchTab('products')"] > span,
+            #view-editor button[onclick*="saveBankSettings"] > span,
+            #view-editor button[onclick*="activateAndAddContainerRow"] > span,
+            #view-editor button[onclick*="syncContainerFromInvoiceItems"] > span,
+            #view-editor button[onclick*="confirmResetContainerLampiran"] > span {
+                display: none !important;
+            }
+
+            /* Ringkasan Piutang header mobile: judul di atas, chip status geser horizontal rapi di bawah */
+            #rekap-piutang-monthly-card > div:first-child {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 10px !important;
+                overflow: visible !important;
+            }
+            #rekap-status-chips,
+            #rekap-quick-status-chips {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                gap: 6px !important;
+                padding-bottom: 2px;
+                width: 100% !important;
+            }
+            #rekap-status-chips::-webkit-scrollbar,
+            #rekap-quick-status-chips::-webkit-scrollbar {
+                display: none;
+            }
+            [data-status-chip] {
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+            }
+
+            /* Print Preview Modal: tombol cetak jadi ikon di layar sempit */
+            #print-preview-modal button[onclick*="printFromPreview"] {
+                width: 34px !important;
+                min-width: 34px !important;
+                height: 34px !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                justify-content: center !important;
+            }
+            #print-preview-modal button[onclick*="printFromPreview"] > span {
+                display: none !important;
+            }
+
+            /* Spacing kartu & tabel lebih lega & bersih di HP */
+            #view-dashboard .rounded-2xl {
+                border-radius: 14px !important;
+            }
+            #view-editor .a4-paper {
+                border-radius: 12px !important;
+                padding: 14px 12px !important;
+            }
+            #view-rekap .overflow-x-auto,
+            #view-buyers .overflow-x-auto,
+            #view-products .overflow-x-auto,
+            #view-editor .overflow-x-auto {
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        /* ===================================================================== */
+        /* PENGATURAN KHUSUS HASIL CETAK (PRINT MEDIA F4: 215mm x 330mm)         */
+        /* ===================================================================== */
+        @media print {
+            @page {
+                size: 215mm 330mm;
+                margin: 0 10mm 0 10mm;
+            }
+
+            html, body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            /* Sembunyikan elemen input/textarea/select asli saat dicetak agar tidak tampil ganda (double) dengan mirror cetak */
+            .a4-paper input:not([type="hidden"]),
+            .a4-paper textarea,
+            .a4-paper select {
+                display: none !important;
+            }
+
+            /* Tampilkan teks mirror cetak pada bagian form, tabel invoice, dan tabel lampiran */
+            .a4-paper .has-form-mirror > .form-print-mirror,
+            #invoice-items-table .print-mirror-text,
+            #container-lampiran-table .lampiran-print-mirror {
+                display: block !important;
+            }
+
+            /* Pastikan Lampiran Kontainer tidak ikut tercetak jika checklist Lampiran Kontainer tidak aktif */
+            #container-lampiran-section.hidden {
+                display: none !important;
+            }
+            #container-lampiran-section:not(.hidden) #lampiran-container-no-print {
+                display: inline !important;
+                white-space: normal !important;
+            }
+            #container-lampiran-section:not(.hidden) #lampiran-container-row {
+                display: block !important;
+                text-align: right !important;
+            }
+
+            /* Pertahankan kotak border pada No. Invoice, Tanggal, Jatuh Tempo & No. PO persis seperti Pratinjau */
+            #company-header-right table {
+                border-collapse: separate !important;
+                border-spacing: 0 2px !important;
+                margin-left: auto !important;
+            }
+            #company-header-right .has-form-mirror > .form-print-mirror,
+            #company-header-right #inv-date-display,
+            #company-header-right #inv-due-date-display {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                width: 10.5rem !important;
+                min-width: 10.5rem !important;
+                max-width: 10.5rem !important;
+                height: 20px !important;
+                min-height: 20px !important;
+                background-color: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 6px !important;
+                padding: 0 9px !important;
+                margin: 0 !important;
+                line-height: 1 !important;
+                font-size: 10.5px !important;
+                text-align: right !important;
+                box-sizing: border-box !important;
+                white-space: nowrap !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #company-header-right .has-form-mirror > #inv-number + .form-print-mirror {
+                font-weight: 700 !important;
+                color: #0b192c !important;
+                background-color: #f1f5f9 !important;
+                border-color: #94a3b8 !important;
+            }
+            #company-header-right td:last-child {
+                width: 10.5rem !important;
+                min-width: 10.5rem !important;
+                max-width: 10.5rem !important;
+                padding: 0 !important;
+                vertical-align: middle !important;
+            }
+            #company-header-right td:last-child > div {
+                width: 100% !important;
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #company-header-right .has-form-mirror > #inv-po + .form-print-mirror.empty-print-mirror::before {
+                content: "-";
+                color: #64748b;
+            }
+            #company-header-right .has-form-mirror > #inv-po + .form-print-mirror {
+                font-weight: 400 !important;
+                color: #1e293b !important;
+            }
+
+            main#view-editor {
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+            }
+
+            .a4-paper {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 325mm !important;
+                margin: 0 !important;
+                padding: 8mm 0 3mm 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                overflow: visible !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+            }
+
+            /* Pertahankan aksen border biru di bagian atas dokumen saat dicetak */
+            .a4-paper > div.absolute.top-0 {
+                display: block !important;
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                height: 3.5px !important;
+                background: linear-gradient(to right, #0a182b, #1e3e68, #0284c7) !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .a4-paper > div:first-of-type:not(.absolute) {
+                flex: 0 0 auto !important;
+            }
+
+            .container-attachment-page:not(.hidden) {
+                page-break-before: always !important;
+                break-before: page !important;
+                margin-top: 0 !important;
+            }
+            .container-attachment-page.hidden {
+                display: none !important;
+            }
+
+            .print-avoid-break {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            /* Kop Surat: blok kiri rata kiri, blok kanan rata kanan tanpa bertabrakan */
+            #company-header-section {
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: space-between !important;
+                align-items: flex-start !important;
+                gap: 18px !important;
+                padding-top: 2px !important;
+                padding-bottom: 4px !important;
+                border-bottom: 2px solid #102642 !important;
+            }
+
+            #company-header-left {
+                flex: 1 1 0% !important;
+                width: auto !important;
+                max-width: 124mm !important;
+                min-width: 0 !important;
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: flex-start !important;
+                gap: 10px !important;
+                text-align: left !important;
+            }
+
+            #company-header-left > div:last-child {
+                flex: 1 1 0% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            #company-logo-img {
+                max-height: 56px !important;
+                max-width: 10.5rem !important;
+                width: auto !important;
+                height: auto !important;
+                object-fit: contain !important;
+                margin-top: 2px !important;
+            }
+
+            #fallback-logo-svg {
+                width: 106px !important;
+                height: 62px !important;
+                margin-top: 2px !important;
+            }
+
+            #company-name-heading {
+                font-size: 22px !important;
+                font-weight: 800 !important;
+                line-height: 1.12 !important;
+                letter-spacing: -0.02em !important;
+                color: #0a182b !important;
+                text-align: left !important;
+                white-space: nowrap !important;
+                margin: 0 !important;
+            }
+
+            #company-tagline-text {
+                white-space: nowrap !important;
+                font-size: 9.25px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.015em !important;
+                line-height: 1.25 !important;
+                color: #0284c7 !important;
+                text-align: left !important;
+                margin-top: 2px !important;
+            }
+
+            #company-meta-block {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 2px !important;
+                margin-top: 3px !important;
+                text-align: left !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            #company-meta-block #comp-address-wrap {
+                width: 100% !important;
+                max-width: 102mm !important;
+            }
+
+            #company-meta-block #comp-address-wrap > .form-print-mirror {
+                font-size: 9.25px !important;
+                line-height: 1.28 !important;
+                color: #475569 !important;
+                text-align: left !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                white-space: normal !important;
+                overflow-wrap: break-word !important;
+                word-break: break-word !important;
+                background: transparent !important;
+                border: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            #company-contact-list {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 1.5px !important;
+                margin-top: 1px !important;
+                width: 100% !important;
+            }
+
+            #company-contact-list > div {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: baseline !important;
+                gap: 6px !important;
+                line-height: 1.25 !important;
+            }
+
+            #company-contact-list > div > span:first-child {
+                min-width: 48px !important;
+                font-size: 9.5px !important;
+                font-weight: 700 !important;
+                color: #334155 !important;
+            }
+
+            #company-contact-list .has-form-mirror {
+                display: inline-flex !important;
+                align-items: baseline !important;
+            }
+
+            #company-contact-list .has-form-mirror > .form-print-mirror {
+                display: inline-block !important;
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                font-size: 9.5px !important;
+                font-weight: 400 !important;
+                line-height: 1.25 !important;
+                color: #475569 !important;
+                background: transparent !important;
+                border: none !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+                white-space: nowrap !important;
+            }
+
+            #company-header-right {
+                flex: 0 0 auto !important;
+                width: auto !important;
+                min-width: 62mm !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-end !important;
+                text-align: right !important;
+                flex-shrink: 0 !important;
+            }
+
+            #company-header-right #doc-title-badge {
+                font-size: 14px !important;
+                padding: 4px 14px !important;
+                margin-bottom: 3px !important;
+                border-radius: 6px !important;
+                letter-spacing: 0.16em !important;
+            }
+
+            #company-header-right table {
+                width: auto !important;
+                border-collapse: separate !important;
+                border-spacing: 0 1px !important;
+            }
+
+            #company-header-right table td {
+                padding-top: 0.5px !important;
+                padding-bottom: 0.5px !important;
+                line-height: 1.15 !important;
+            }
+
+            #company-header-right table td:first-child {
+                white-space: nowrap !important;
+                text-align: right !important;
+                padding-right: 7px !important;
+                font-size: 10.5px !important;
+                color: #475569 !important;
+            }
+            #section-buyer-shipping {
+                margin-top: 10px !important;
+                margin-bottom: 10px !important;
+                gap: 10px !important;
+                align-items: stretch !important;
+            }
+            #section-buyer-shipping > div.hidden,
+            #card-shipping-details.hidden {
+                display: none !important;
+            }
+            #section-buyer-shipping > div:not(.hidden) {
+                background-color: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 8px !important;
+                padding: 9px 11px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #section-buyer-shipping > div > div:first-child {
+                padding-bottom: 6px !important;
+                margin-bottom: 7px !important;
+                border-bottom: 1px solid #e2e8f0 !important;
+            }
+            #section-buyer-shipping .space-y-2,
+            #section-buyer-shipping .flex-col.gap-2 {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 5px !important;
+                --tw-space-y-reverse: 0 !important;
+                margin-top: 0 !important;
+            }
+            #section-buyer-shipping .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
+            }
+            #section-buyer-shipping .editor-field-group {
+                margin: 0 !important;
+                padding: 0 !important;
+                line-height: 1.35 !important;
+            }
+            #section-buyer-shipping .has-form-mirror > .form-print-mirror {
+                display: flex !important;
+                align-items: center !important;
+                width: 100% !important;
+                background-color: #ffffff !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 7px !important;
+                padding: 5px 9px !important;
+                min-height: 27px !important;
+                line-height: 1.35 !important;
+                font-size: 10.5px !important;
+                color: #1e293b !important;
+                box-sizing: border-box !important;
+                white-space: pre-wrap !important;
+                overflow-wrap: break-word !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #section-buyer-shipping .has-form-mirror > .form-print-mirror.empty-print-mirror::before {
+                content: "-";
+                color: #64748b;
+            }
+            #section-buyer-shipping #cust-name + .form-print-mirror {
+                font-weight: 700 !important;
+                color: #0b192c !important;
+            }
+            #section-buyer-shipping #ship-destination + .form-print-mirror {
+                font-weight: 500 !important;
+                color: #0f172a !important;
+            }
+            /* Tampilkan ikon Buyer & Pengiriman pada mode cetak dengan warna sama seperti di layar */
+            #section-buyer-shipping span[class*="w-5"][class*="h-5"] {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 20px !important;
+                height: 20px !important;
+                border-radius: 6px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #section-buyer-shipping span.bg-ocean-100 {
+                background-color: #e0f2fe !important;
+                color: #0369a1 !important;
+            }
+            #section-buyer-shipping span.bg-sky-100 {
+                background-color: #e0f2fe !important;
+                color: #0369a1 !important;
+            }
+            #section-buyer-shipping span[class*="w-5"][class*="h-5"] svg,
+            #section-buyer-shipping span[class*="w-5"][class*="h-5"] svg * {
+                display: block !important;
+                width: 14px !important;
+                height: 14px !important;
+                color: #0369a1 !important;
+                stroke: #0369a1 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* Hilangkan border pada alamat perusahaan, nomor rekening, catatan, dan input lampiran */
+            #company-meta-block #comp-address-wrap > .form-print-mirror,
+            #box-bank-info .form-print-mirror,
+            #box-bank-info #bank-account + .form-print-mirror,
+            #section-footer-notes .form-print-mirror,
+            #container-lampiran-section .has-form-mirror > .form-print-mirror {
+                background: transparent !important;
+                border: none !important;
+                border-width: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                min-height: 0 !important;
+                height: auto !important;
+                padding: 0 !important;
+                line-height: 1.35 !important;
+                white-space: pre-wrap !important;
+                overflow-wrap: break-word !important;
+                word-break: break-word !important;
+            }
+
+            /* Tata letak tabel rincian barang & varian yang jelas dan tajam di kertas F4 */
+            #invoice-items-table {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                table-layout: auto !important;
+                border-collapse: collapse !important;
+                border: 1px solid #64748b !important;
+                font-variant-numeric: tabular-nums !important;
+            }
+
+            #invoice-items-table thead {
+                display: table-header-group;
+            }
+
+            #invoice-items-table tr {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            #invoice-items-table thead th {
+                position: static !important;
+                background-color: #0b192c !important;
+                color: #ffffff !important;
+                border: 1px solid #334155 !important;
+                border-bottom: 1.5px solid #0b192c !important;
+                padding: 9.5px 6px !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                font-size: 9.5px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.03em !important;
+                line-height: 1.25 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                min-width: 0 !important;
+                vertical-align: middle !important;
+                box-sizing: border-box !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            #invoice-items-table tbody tr {
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            #invoice-items-table tbody tr.product-group-start td {
+                border-top: 1px solid #94a3b8 !important;
+            }
+
+            #invoice-items-table tbody td {
+                border: 1px solid #cbd5e1 !important;
+                padding: 6px 8px !important;
+                font-size: 10.5px !important;
+                line-height: 1.35 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                min-width: 0 !important;
+                vertical-align: middle !important;
+                box-sizing: border-box !important;
+                color: #0f172a !important;
+                background-color: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            #invoice-items-table tbody td *,
+            #invoice-items-table tfoot td * {
+                color: #0f172a !important;
+            }
+
+            #invoice-items-table thead th * {
+                color: #ffffff !important;
+            }
+
+            #invoice-items-table tbody td.col-desc,
+            #invoice-items-table tbody td.col-desc .print-mirror-text {
+                font-weight: 700 !important;
+                color: #0f172a !important;
+                font-size: 10.75px !important;
+            }
+
+            #invoice-items-table tbody td.col-total {
+                font-weight: 700 !important;
+                color: #0f172a !important;
+            }
+
+            #invoice-items-table tbody td[rowspan] {
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                background-color: #fafbfc !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            #invoice-items-table tfoot tr {
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+            }
+
+            #invoice-items-table tfoot td {
+                background-color: #f1f5f9 !important;
+                color: #0f172a !important;
+                border: 1px solid #94a3b8 !important;
+                border-top: 2px solid #0b192c !important;
+                padding: 9.5px 8px !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                font-size: 10.5px !important;
+                font-weight: 800 !important;
+                line-height: 1.25 !important;
+                max-height: none !important;
+                min-width: 0 !important;
+                vertical-align: middle !important;
+                box-sizing: border-box !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            #invoice-items-table tbody td .print-mirror-text,
+            #invoice-items-table tbody td .netweight-static-val,
+            #invoice-items-table tbody td > div,
+            #invoice-items-table tbody td > span {
+                margin: 0 !important;
+                padding: 0 !important;
+                line-height: 1.15 !important;
+                min-height: 0 !important;
+                height: auto !important;
+            }
+
+            /* Samakan proporsi & jarak kolom saat cetak persis seperti tampilan Pratinjau */
+            #invoice-items-table .col-compact-num,
+            #invoice-items-table .col-qty,
+            #invoice-items-table .col-unit,
+            #invoice-items-table .col-net,
+            #invoice-items-table .col-netweight,
+            #invoice-items-table .col-grossweight,
+            #invoice-items-table .col-price,
+            #invoice-items-table .col-total {
+                width: auto !important;
+                white-space: nowrap !important;
+            }
+            #invoice-items-table .col-compact-num { min-width: 34px !important; }
+            #invoice-items-table .col-qty { min-width: 48px !important; }
+            #invoice-items-table .col-netweight,
+            #invoice-items-table .col-grossweight { min-width: 78px !important; }
+            #invoice-items-table .col-price,
+            #invoice-items-table .col-total { min-width: 96px !important; }
+
+            /* Kolom deskripsi & spesifikasi mengisi sisa ruang kertas F4 secara dinamis */
+            #invoice-items-table .col-desc {
+                width: auto !important;
+                min-width: 140px !important;
+                white-space: normal !important;
+                overflow-wrap: break-word !important;
+                word-break: break-word !important;
+            }
+
+            #invoice-items-table .col-spec {
+                width: 14% !important;
+                min-width: 72px !important;
+                max-width: 140px !important;
+                white-space: normal !important;
+                overflow-wrap: break-word !important;
+                word-break: break-word !important;
+            }
+
+            #invoice-items-table tbody tr.product-group-start td {
+                border-top: none !important;
+            }
+
+            #invoice-items-table tbody tr.variant-sub-row td.col-spec {
+                box-shadow: none !important;
+            }
+
+            #invoice-items-table .col-equal-spec-group {
+                min-width: 0 !important;
+            }
+
+            /* Tata letak dinamis tabel Lampiran Kontainer saat dicetak */
+            #container-lampiran-table {
+                table-layout: auto !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
+
+            #container-lampiran-table th.col-lampiran-no,
+            #container-lampiran-table td.col-lampiran-no {
+                width: 7% !important;
+                min-width: 30px !important;
+                white-space: nowrap !important;
+            }
+
+            #container-lampiran-table th.col-lampiran-tier,
+            #container-lampiran-table td.col-lampiran-tier {
+                width: 15% !important;
+                min-width: 68px !important;
+                white-space: normal !important;
+                overflow-wrap: break-word !important;
+                word-break: break-word !important;
+            }
+
+            #container-lampiran-table th.col-lampiran-product,
+            #container-lampiran-table td.col-lampiran-product {
+                width: 26% !important;
+                min-width: 110px !important;
+                max-width: 165px !important;
+                white-space: normal !important;
+                overflow-wrap: break-word !important;
+                word-break: break-word !important;
+            }
+
+            #container-lampiran-table th.col-lampiran-size,
+            #container-lampiran-table td.col-lampiran-size {
+                width: 22% !important;
+                min-width: 90px !important;
+                white-space: normal !important;
+                overflow-wrap: break-word !important;
+                word-break: break-word !important;
+            }
+
+            #container-lampiran-table th.col-lampiran-qty,
+            #container-lampiran-table td.col-lampiran-qty {
+                width: 14% !important;
+                min-width: 58px !important;
+                white-space: nowrap !important;
+            }
+
+            #container-lampiran-table th.col-lampiran-unit,
+            #container-lampiran-table td.col-lampiran-unit {
+                width: 16% !important;
+                min-width: 64px !important;
+                white-space: nowrap !important;
+            }
+
+            #lampiran-total-jumlah-cell,
+            #lampiran-total-jumlah {
+                line-height: 1.4 !important;
+                white-space: normal !important;
+            }
+
+            #container-lampiran-table th.no-print,
+            #container-lampiran-table td.no-print {
+                display: none !important;
+                width: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+
+            #container-lampiran-table thead th {
+                background-color: #102642 !important;
+                color: #ffffff !important;
+                border-top: none !important;
+                border-left: none !important;
+                border-bottom: 1px solid #94a3b8 !important;
+                border-right: 1px solid #334155 !important;
+                padding: 4px 5px !important;
+                font-size: 8.5px !important;
+                line-height: 1.15 !important;
+                height: 30px !important;
+                min-height: 30px !important;
+                max-height: 30px !important;
+                vertical-align: middle !important;
+                box-sizing: border-box !important;
+            }
+
+            #container-lampiran-table tbody tr {
+                height: 28px !important;
+                min-height: 28px !important;
+                max-height: 30px !important;
+            }
+
+            #container-lampiran-table tfoot tr {
+                height: 30px !important;
+                min-height: 30px !important;
+                max-height: 30px !important;
+            }
+
+            #container-lampiran-table tbody td {
+                border-top: none !important;
+                border-left: none !important;
+                border-right: 1px solid #94a3b8 !important;
+                border-bottom: 1px solid #94a3b8 !important;
+                padding: 3px 6px !important;
+                font-size: 8.75px !important;
+                line-height: 1.2 !important;
+                height: 28px !important;
+                min-height: 28px !important;
+                max-height: 30px !important;
+                vertical-align: middle !important;
+                box-sizing: border-box !important;
+            }
+
+            #container-lampiran-table tfoot td {
+                border-top: none !important;
+                border-left: none !important;
+                border-right: 1px solid #94a3b8 !important;
+                border-bottom: 1px solid #94a3b8 !important;
+                padding: 3.5px 6px !important;
+                font-size: 8.75px !important;
+                line-height: 1.2 !important;
+                height: 30px !important;
+                min-height: 30px !important;
+                max-height: 30px !important;
+                vertical-align: middle !important;
+                box-sizing: border-box !important;
+            }
+
+            #container-lampiran-table thead th,
+            #container-lampiran-table tbody td,
+            #container-lampiran-table tbody td .lampiran-print-mirror,
+            #container-lampiran-table tbody td > div,
+            #container-lampiran-table tbody td > span {
+                text-align: center !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+
+            #container-lampiran-table tbody td[rowspan] {
+                height: auto !important;
+                min-height: 28px !important;
+                max-height: none !important;
+                vertical-align: middle !important;
+            }
+
+            #container-lampiran-table tbody td .lampiran-print-mirror,
+            #container-lampiran-table tbody td > div,
+            #container-lampiran-table tbody td > span {
+                margin: 0 !important;
+                padding: 0 !important;
+                line-height: 1.2 !important;
+                min-height: 0 !important;
+                height: auto !important;
+            }
+
+            #invoice-items-table tfoot td,
+            #container-lampiran-table tfoot td {
+                background-color: #f1f5f9 !important;
+                border-top: 1.5px solid #102642 !important;
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+                font-weight: 700 !important;
+                height: 30px !important;
+                min-height: 30px !important;
+                max-height: 30px !important;
+            }
+
+            #container-lampiran-table tbody td,
+            #container-lampiran-table tfoot td {
+                border-top: none !important;
+                border-left: none !important;
+                border-right: 1px solid #94a3b8 !important;
+                border-bottom: 1px solid #94a3b8 !important;
+                padding: 3px 6px !important;
+                font-size: 8.75px !important;
+                line-height: 1.2 !important;
+                height: 28px !important;
+                min-height: 28px !important;
+                max-height: 30px !important;
+                vertical-align: middle !important;
+                box-sizing: border-box !important;
+            }
+
+            #container-lampiran-table tfoot tr,
+            #container-lampiran-table tfoot td {
+                height: auto !important;
+                max-height: none !important;
+            }
+
+            #container-lampiran-table tbody td,
+            #container-lampiran-table tfoot td {
+                border-top: none !important;
+                border-left: none !important;
+                border-right: 1px solid #94a3b8 !important;
+                border-bottom: 1px solid #94a3b8 !important;
+                padding: 3.5px 6px !important;
+                font-size: 8.75px !important;
+                line-height: 1.2 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                vertical-align: middle !important;
+                box-sizing: border-box !important;
+            }
+
+            #container-lampiran-table tbody td .lampiran-print-mirror,
+            #container-lampiran-table tbody td > div,
+            #container-lampiran-table tbody td > span {
+                margin: 0 !important;
+                padding: 0 !important;
+                line-height: 1.2 !important;
+                min-height: 0 !important;
+                height: auto !important;
+            }
+
+            #invoice-items-table tfoot td,
+            #container-lampiran-table tfoot td {
+                background-color: #f1f5f9 !important;
+                border-top: 1.5px solid #102642 !important;
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+                font-weight: 700 !important;
+            }
+
+            #invoice-items-table .print-edge-right,
+            #container-lampiran-table .print-edge-right {
+                border-right: none !important;
+            }
+
+            #invoice-items-table .print-edge-bottom,
+            #container-lampiran-table .print-edge-bottom {
+                border-bottom: none !important;
+            }
+
+            #invoice-items-table thead tr:first-child th:first-child,
+            #container-lampiran-table thead tr:first-child th:first-child,
+            #invoice-items-table .print-corner-tl,
+            #container-lampiran-table .print-corner-tl {
+                border-top-left-radius: 9px !important;
+            }
+
+            #invoice-items-table .print-corner-tr,
+            #container-lampiran-table .print-corner-tr {
+                border-top-right-radius: 9px !important;
+            }
+
+            #invoice-items-table tfoot tr:last-child td:first-child,
+            #container-lampiran-table tfoot tr:last-child td:first-child,
+            #invoice-items-table .print-corner-bl,
+            #container-lampiran-table .print-corner-bl {
+                border-bottom-left-radius: 9px !important;
+            }
+
+            #invoice-items-table .print-corner-br,
+            #container-lampiran-table .print-corner-br {
+                border-bottom-right-radius: 9px !important;
+            }
+
+            /* Ringkasan & tanda tangan berdampingan dengan proporsi presisi */
+            #section-summary-payment {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: flex-start !important;
+                justify-content: space-between !important;
+                gap: 14px !important;
+                margin-top: 12px !important;
+                overflow: visible !important;
+            }
+
+            #section-summary-payment > div:first-child {
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+            }
+
+            #section-summary-payment > div:last-child {
+                width: auto !important;
+                min-width: 255px !important;
+                max-width: 295px !important;
+                flex-shrink: 0 !important;
+                overflow: visible !important;
+            }
+
+            #box-summary-totals {
+                width: 100% !important;
+                overflow: visible !important;
+                padding: 8px 10px !important;
+            }
+
+            /* Samakan kotak Total Tagihan saat dicetak dengan tampilan Pratinjau */
+            #box-summary-totals > div.border-t {
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 8px !important;
+                background-color: #ffffff !important;
+                padding: 6px 8px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            #box-summary-totals > div > div,
+            #row-balance-due > div {
+                min-width: 108px !important;
+                width: auto !important;
+                flex-shrink: 0 !important;
+            }
+
+            #box-summary-totals .border-dashed,
+            #box-summary-totals [class*="border-b"] {
+                border-bottom: none !important;
+            }
+            #box-summary-totals .form-print-mirror {
+                width: auto !important;
+                min-width: 4ch !important;
+                text-align: right !important;
+            }
+
+            /* Area tanda tangan memiliki jarak permanen dan ukuran TTD 1:1 dengan halaman edit */
+            #section-signature-area {
+                position: relative !important;
+                overflow: visible !important;
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+
+            #ttd-container {
+                position: relative !important;
+                min-height: 82px !important;
+                padding: 0 !important;
+                margin-top: 2px !important;
+                margin-bottom: 2px !important;
+                overflow: visible !important;
+            }
+            #ttd-qr-box, #ttd-qr-box img {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            #ttd-asli-img {
+                position: absolute !important;
+                top: 50% !important;
+                left: 50% !important;
+                transform: translate(-50%, -50%) !important;
+                width: auto !important;
+                max-width: 280px !important;
+                max-height: none !important;
+                object-fit: contain !important;
+                z-index: 20 !important;
+            }
+
+            #print-footer-bar,
+            .print-footer-bar {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                margin-top: auto !important;
+                padding-top: 4px !important;
+                padding-bottom: 0 !important;
+            }
+
+            #container-lampiran-section .has-form-mirror > .form-print-mirror {
+                display: block !important;
+                white-space: pre-wrap !important;
+            }
+        }
+            .hero-grid-pattern {
+            background-image:
+                linear-gradient(to right, rgba(186, 230, 253, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(186, 230, 253, 0.06) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(ellipse 75% 70% at 65% 40%, #000 35%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 75% 70% at 65% 40%, #000 35%, transparent 100%);
+        }
+    
+
+        /* Mode Verifikasi Keaslian Dokumen saat QR Code discan (?view=verify / ?view=pdf) */
+        body.cloud-verify-view {
+            background: linear-gradient(135deg, #071426 0%, #0d223e 55%, #0e3a5f 100%) !important;
+            min-height: 100vh !important;
+            margin: 0 !important;
+        }
+        body.cloud-verify-view #auth-screen-overlay,
+        body.cloud-verify-view #login-screen,
+        body.cloud-verify-view #app-shell-wrap,
+        body.cloud-verify-view #appSidebar,
+        body.cloud-verify-view #sidebarBackdrop,
+        body.cloud-verify-view #app-main-header,
+        body.cloud-verify-view #overdue-global-banner,
+        body.cloud-verify-view #view-editor {
+            display: none !important;
+        }
+        body.cloud-verify-view #cloud-verify-screen {
+            display: flex !important;
+        }
+        /* Cegah kedipan halaman login saat refresh ketika sesi masih aktif */
+        html.mjm-auth-ok #login-screen {
+            display: none !important;
+        }
+        html.mjm-auth-ok #app-shell-wrap {
+            display: flex !important;
+        }
+
+        @keyframes mjmLoginFadeUp {
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes mjmLoginShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .mjm-login-card-anim {
+            animation: mjmLoginFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .mjm-login-shake {
+            animation: mjmLoginShake 0.28s ease-in-out;
+        }
+
+        /* ===================================================================== */
+        /* OPTIMASI RESPONSIF LOGIN (PORTRAIT) & UI DESKTOP / MOBILE (SCREEN)    */
+        /* ===================================================================== */
+        @media screen {
+            #login-screen {
+                padding-top: max(1rem, env(safe-area-inset-top));
+                padding-bottom: max(1rem, env(safe-area-inset-bottom));
+                padding-left: max(1rem, env(safe-area-inset-left));
+                padding-right: max(1rem, env(safe-area-inset-right));
+            }
+            /* Scrollbar tipis & rapi */
+            #appSidebar nav::-webkit-scrollbar,
+            .overflow-x-auto::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+            #appSidebar nav::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.22);
+                border-radius: 999px;
+            }
+            .overflow-x-auto::-webkit-scrollbar-thumb {
+                background: rgba(100, 116, 139, 0.3);
+                border-radius: 999px;
+            }
+            .overflow-x-auto::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            #editor-toolbar-actions {
+                scrollbar-width: none;
+            }
+            #editor-toolbar-actions::-webkit-scrollbar {
+                display: none;
+            }
+        }
+
+        /* Layar Potrait (HP / Tablet tegak / Monitor vertikal): tampilkan kartu login saja */
+        @media screen and (orientation: portrait), screen and (max-width: 1023px) {
+            #login-screen .mjm-login-hero {
+                display: none !important;
+            }
+            #login-screen .mjm-login-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+                max-width: 400px !important;
+                gap: 0 !important;
+            }
+            #login-screen .mjm-login-card-col {
+                justify-content: center !important;
+                width: 100% !important;
+            }
+            #login-screen #login-card-box {
+                width: 100% !important;
+                max-width: 400px !important;
+            }
+        }
+
+        /* Desktop Lebar: maksimalkan ruang & kedalaman visual */
+        @media screen and (min-width: 1024px) {
+            #view-dashboard,
+            #view-rekap,
+            #view-buyers,
+            #view-products {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+            #view-editor .a4-paper {
+                box-shadow: 0 14px 40px -16px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.22);
+                border-radius: 10px;
+            }
+        }
+
+        /* Tablet & Mobile (<= 768px): ruang sentuh nyaman & bebas potongan horizontal */
+        @media screen and (max-width: 768px) {
+            #editor-toolbar-actions {
+                overflow-x: auto;
+                max-width: calc(100vw - 132px);
+                -webkit-overflow-scrolling: touch;
+            }
+            #editor-toolbar-actions button {
+                min-height: 34px;
+                flex-shrink: 0;
+            }
+        }
+
+        @media screen and (max-width: 640px) {
+            #editor-toolbar-actions .mobile-hide-label {
+                display: none !important;
+            }
+            #editor-toolbar-actions button {
+                padding-left: 9px !important;
+                padding-right: 9px !important;
+            }
+            #company-header-right {
+                width: 100% !important;
+                align-items: stretch !important;
+            }
+            #company-header-right table {
+                width: 100% !important;
+            }
+            #company-header-right input,
+            #company-header-right select {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            #section-buyer-shipping {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 12px !important;
+            }
+            #view-editor #invoice-items-table {
+                min-width: 680px;
+            }
+            #app-main-header {
+                height: 52px;
+            }
+            #print-preview-modal .pp-paper-wrapper {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+            /* Pastikan input di login nyaman disentuh & tanpa zoom iOS */
+            #login-screen #login-card-box .px-7 {
+                padding-left: 1.35rem !important;
+                padding-right: 1.35rem !important;
+            }
+            #login-screen input,
+            #login-screen button[type="submit"] {
+                min-height: 42px;
+            }
+        }
+    
+        /* --- PRINT PREVIEW MODAL (F4 215 x 330 mm) --- */
+        #print-preview-modal {
+            animation: invPreviewFade 0.16s ease-out;
+        }
+        @keyframes invPreviewFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .pp-paper-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            transform-origin: top center;
+            transition: transform 0.16s ease;
+        }
+        .pp-sheet {
+            width: 215mm !important;
+            min-height: 297mm;
+            background: #ffffff !important;
+            border-radius: 6px !important;
+            box-shadow: 0 22px 50px -12px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(15, 23, 42, 0.08) !important;
+            padding: 10mm 13mm !important;
+            margin: 0 !important;
+            position: relative !important;
+            overflow: visible !important;
+            color: #0f172a;
+        }
+        .pp-sheet .form-print-mirror:not(.empty-print-mirror) {
+            display: block !important;
+        }
+        .pp-sheet .print-mirror-text {
+            display: inline !important;
+        }
+        .pp-sheet .pp-static-val {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            white-space: pre-wrap;
+            word-break: break-word;
+            display: inline-block;
+            width: 100%;
+            line-height: inherit;
+        }
+        .pp-sheet .pp-static-inline {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            display: inline !important;
+        }
+        .pp-sheet .pp-header-section {
+            padding-bottom: 5px !important;
+            margin-bottom: 0 !important;
+            align-items: flex-start !important;
+        }
+        .pp-sheet .pp-header-right #doc-title-badge,
+        .pp-sheet .pp-header-right > div:first-child {
+            margin-bottom: 4px !important;
+            padding-top: 2px !important;
+            padding-bottom: 2px !important;
+        }
+        .pp-sheet .pp-header-right table {
+            border-collapse: separate !important;
+            border-spacing: 0 2px !important;
+            margin-left: auto !important;
+        }
+        .pp-sheet .pp-header-right td:last-child {
+            width: 10.5rem !important;
+            min-width: 10.5rem !important;
+            max-width: 10.5rem !important;
+            padding: 0 !important;
+            text-align: right !important;
+            vertical-align: middle !important;
+        }
+        .pp-sheet .pp-header-right td:last-child > div {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .pp-sheet .pp-header-right .pp-meta-box,
+        .pp-sheet .pp-header-right .form-print-mirror.pp-meta-box,
+        .pp-sheet .pp-meta-box {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #f8fafc !important;
+            border-radius: 6px !important;
+            padding: 0 9px !important;
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            height: 20px !important;
+            text-align: right !important;
+            line-height: 1 !important;
+            box-sizing: border-box !important;
+            white-space: nowrap !important;
+        }
+        .pp-sheet .pp-meta-box-primary {
+            border: 1px solid #94a3b8 !important;
+            background: #f1f5f9 !important;
+            font-weight: 700 !important;
+            color: #0b192c !important;
+        }
+        /* Print Preview: Buyer & Shipping cards matching reference layout (3 left / 4 stacked right, divider, borders) */
+        .pp-sheet .pp-buyer-shipping {
+            margin-top: 10px !important;
+            margin-bottom: 10px !important;
+            gap: 10px !important;
+            align-items: stretch !important;
+        }
+        .pp-sheet .pp-buyer-shipping > div.hidden {
+            display: none !important;
+        }
+        .pp-sheet .pp-buyer-shipping > div:not(.hidden) {
+            background-color: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            padding: 9px 11px !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        .pp-sheet .pp-buyer-shipping > div > div:first-child {
+            padding-bottom: 6px !important;
+            margin-bottom: 7px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        .pp-sheet .pp-buyer-shipping .space-y-2,
+        .pp-sheet .pp-buyer-shipping .flex-col.gap-2 {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 5px !important;
+            --tw-space-y-reverse: 0 !important;
+            margin-top: 0 !important;
+        }
+        .pp-sheet .pp-buyer-shipping .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .pp-sheet .pp-buyer-shipping .editor-field-group {
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 1.35 !important;
+        }
+        .pp-sheet .pp-buyer-shipping .form-print-mirror,
+        .pp-sheet .pp-buyer-shipping .pp-static-val,
+        .pp-sheet .pp-buyer-shipping .pp-static-inline {
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+            padding: 5px 9px !important;
+            margin: 0 !important;
+            min-height: 27px !important;
+            line-height: 1.35 !important;
+            font-size: 10.5px !important;
+            color: #1e293b !important;
+            box-sizing: border-box !important;
+            white-space: pre-wrap !important;
+            overflow-wrap: break-word !important;
+        }
+        .pp-sheet .pp-buyer-shipping .pp-cust-name {
+            font-weight: 700 !important;
+            color: #0b192c !important;
+        }
+        .pp-sheet .pp-buyer-shipping .pp-ship-dest {
+            font-weight: 500 !important;
+            color: #0f172a !important;
+        }
+        .pp-sheet .pp-buyer-shipping span.pp-card-icon {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 20px !important;
+            height: 20px !important;
+            border-radius: 6px !important;
+            background-color: #e0f2fe !important;
+            color: #0369a1 !important;
+            flex-shrink: 0 !important;
+        }
+        .pp-sheet .pp-buyer-shipping span.pp-card-icon svg {
+            width: 13px !important;
+            height: 13px !important;
+            stroke: #0369a1 !important;
+        }
+        /* Print Preview: borderless Company Address, Bank Account, and Footer Notes */
+        .pp-sheet .pp-borderless-mirror,
+        .pp-sheet .pp-comp-address .form-print-mirror,
+        .pp-sheet .pp-bank-info .form-print-mirror,
+        .pp-sheet .pp-footer-notes .form-print-mirror {
+            background: transparent !important;
+            border: none !important;
+            border-width: 0 !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            line-height: 1.35 !important;
+            white-space: pre-wrap !important;
+            overflow-wrap: break-word !important;
+            word-break: break-word !important;
+        }
+        /* Print Preview: remove dashed underline on Discount / Freight / DP inside Summary Totals */
+        .pp-sheet .pp-summary-totals .border-dashed,
+        .pp-sheet .pp-summary-totals [class*="border-b"] {
+            border-bottom: none !important;
+        }
+        /* Print Preview: crisp high-contrast Items & Variants Table matching @media print */
+        .pp-sheet .pp-items-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            border-collapse: collapse !important;
+            border: 1px solid #64748b !important;
+            font-variant-numeric: tabular-nums !important;
+        }
+        .pp-sheet .pp-items-table thead th {
+            background-color: #0b192c !important;
+            color: #ffffff !important;
+            border: 1px solid #334155 !important;
+            border-bottom: 1.5px solid #0b192c !important;
+            padding: 9.5px 6px !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            font-size: 9.5px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.03em !important;
+            line-height: 1.25 !important;
+            vertical-align: middle !important;
+        }
+        .pp-sheet .pp-items-table tbody tr.product-group-start td {
+            border-top: 1px solid #94a3b8 !important;
+        }
+        .pp-sheet .pp-items-table tbody td {
+            border: 1px solid #cbd5e1 !important;
+            padding: 6px 8px !important;
+            font-size: 10.5px !important;
+            line-height: 1.35 !important;
+            vertical-align: middle !important;
+            color: #0f172a !important;
+            background-color: #ffffff !important;
+        }
+        .pp-sheet .pp-items-table tbody td *,
+        .pp-sheet .pp-items-table tfoot td * {
+            color: #0f172a !important;
+        }
+        .pp-sheet .pp-items-table thead th * {
+            color: #ffffff !important;
+        }
+        .pp-sheet .pp-items-table tbody td.col-desc,
+        .pp-sheet .pp-items-table tbody td.col-desc .print-mirror-text {
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            font-size: 10.75px !important;
+        }
+        .pp-sheet .pp-items-table tbody td.col-total {
+            font-weight: 700 !important;
+            color: #0f172a !important;
+        }
+        .pp-sheet .pp-items-table tbody td[rowspan] {
+            background-color: #fafbfc !important;
+        }
+        .pp-sheet .col-lampiran-unit,
+        .pp-sheet .col-lampiran-unit .lampiran-print-mirror,
+        .pp-sheet .col-lampiran-unit .pp-static-inline {
+            text-align: center !important;
+        }
+        .pp-sheet .pp-items-table .col-compact-num { min-width: 34px !important; }
+        .pp-sheet .pp-items-table .col-qty { min-width: 48px !important; }
+        .pp-sheet .pp-items-table .col-netweight,
+        .pp-sheet .pp-items-table .col-grossweight { min-width: 78px !important; }
+        .pp-sheet .pp-items-table .col-price,
+        .pp-sheet .pp-items-table .col-total { min-width: 96px !important; }
+        .pp-sheet .pp-items-table tfoot td {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+            border: 1px solid #94a3b8 !important;
+            border-top: 2px solid #0b192c !important;
+            padding: 9.5px 6px !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            font-size: 10.5px !important;
+            font-weight: 800 !important;
+            line-height: 1.25 !important;
+            vertical-align: middle !important;
+        }
+
+        /* Perbaikan iOS Safari / iPadOS: input date & month tidak boleh meluber dari kotak grid */
+        #view-rekap .rekap-period-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+            width: 100%;
+            min-width: 0;
+        }
+        @media screen and (min-width: 560px) {
+            #view-rekap .rekap-period-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+        #view-rekap .rekap-period-field {
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        #view-rekap .rekap-period-field input[type="month"],
+        #view-rekap .rekap-period-field input[type="date"] {
+            display: block;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            height: 40px !important;
+            box-sizing: border-box !important;
+            -webkit-appearance: none;
+            appearance: none;
+            background-color: #ffffff;
+            padding: 0 10px !important;
+            line-height: 38px;
+            font-size: 13px;
+        }
+        #view-rekap .rekap-period-field input[type="month"]::-webkit-date-and-time-value,
+        #view-rekap .rekap-period-field input[type="date"]::-webkit-date-and-time-value {
+            text-align: left;
+            min-height: 1.2em;
+        }
+
+        /* Perapihan baris Pengurangan Subtotal (Editor, Pratinjau & Cetak F4) */
+        #row-adjustment .adj-note-field {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            line-height: 1.3 !important;
+        }
+        #row-adjustment .adj-note-field:focus {
+            background: #fff1f2 !important;
+            border-radius: 3px !important;
+            outline: 1px dashed #fda4af !important;
+        }
+        #row-adjustment .adj-amount-wrap {
+            border-bottom: 1px dashed #fda4af;
+            padding-bottom: 1px;
+        }
+        #row-adjustment .adj-amount-input {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            min-width: 0 !important;
+            width: auto !important;
+            flex: 1 1 auto !important;
+            text-align: right !important;
+        }
+        #row-adjustment .adj-amount-input:focus {
+            background: #fff1f2 !important;
+            border-radius: 3px !important;
+            outline: none !important;
+        }
+        @media print {
+            #row-adjustment .adj-amount-wrap {
+                border-bottom: none !important;
+                padding-bottom: 0 !important;
+            }
+            #row-adjustment .adj-note-field,
+            #row-adjustment .adj-amount-input {
+                border: none !important;
+                background: transparent !important;
+                outline: none !important;
+            }
+        }
+        #pp-scale-host #row-adjustment,
+        #print-preview-modal #row-adjustment,
+        .print-preview-sheet #row-adjustment {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 24px !important;
+        }
+        #pp-scale-host #row-adjustment.hidden,
+        #print-preview-modal #row-adjustment.hidden,
+        .print-preview-sheet #row-adjustment.hidden {
+            display: none !important;
+        }
+        #pp-scale-host #row-adjustment .adj-amount-wrap,
+        #print-preview-modal #row-adjustment .adj-amount-wrap,
+        .print-preview-sheet #row-adjustment .adj-amount-wrap {
+            border-bottom: none !important;
+            padding-bottom: 0 !important;
+            position: relative !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            min-width: 115px !important;
+            flex-shrink: 0 !important;
+        }
+        #pp-scale-host #row-adjustment .adj-note-field,
+        #print-preview-modal #row-adjustment .adj-note-field,
+        .print-preview-sheet #row-adjustment .adj-note-field,
+        #pp-scale-host #row-adjustment span:first-child {
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            white-space: nowrap !important;
+            font-size: 11px !important;
+            line-height: 1.25 !important;
+        }
+        @media print {
+            #row-adjustment {
+                gap: 24px !important;
+                align-items: center !important;
+            }
+            #row-adjustment .adj-note-field {
+                white-space: nowrap !important;
+                height: auto !important;
+            }
+        }
+
+        /* Perataan vertikal mutlak kolom Rp di seluruh baris #box-summary-totals */
+        #box-summary-totals > div:not(#row-adjustment) > div:last-child,
+        #box-summary-totals .adj-amount-wrap {
+            width: 128px !important;
+            min-width: 128px !important;
+            max-width: 128px !important;
+            flex: 0 0 128px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 6px !important;
+            box-sizing: border-box !important;
+        }
+        #box-summary-totals .currency-prefix,
+        #box-summary-totals #balance-prefix {
+            width: 22px !important;
+            min-width: 22px !important;
+            text-align: left !important;
+            flex-shrink: 0 !important;
+        }
+        #box-summary-totals > div:not(#row-adjustment) > div:last-child > span:last-child,
+        #box-summary-totals > div:not(#row-adjustment) > div:last-child > input,
+        #box-summary-totals .adj-amount-wrap > input,
+        #box-summary-totals .adj-amount-wrap > .form-print-mirror {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            text-align: right !important;
+        }
+        /* Kunci urutan flex pada #row-adjustment agar TIDAK terbalik saat mirror cetak/pratinjau aktif */
+        #row-adjustment > .adj-note-field,
+        #row-adjustment > .form-print-mirror {
+            order: 1 !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            width: auto !important;
+            text-align: left !important;
+            white-space: nowrap !important;
+            color: #be123c !important;
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        #row-adjustment > .adj-note-wrap,
+        #row-adjustment > .adj-note-wrap > .form-print-mirror {
+            order: 1 !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            text-align: left !important;
+            white-space: nowrap !important;
+            color: #be123c !important;
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        #row-adjustment > .adj-amount-wrap {
+            order: 2 !important;
+            position: relative !important;
+        }
+        /* Total Tagihan box compensated for its own horizontal padding so Rp is 0px offset */
+        #box-summary-totals > div.bg-white {
+            margin-left: -6px !important;
+            margin-right: -6px !important;
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+        }
+        /* Minus sign stays just left of the Rp column without shifting Rp */
+        #row-adjustment .adj-minus {
+            position: absolute !important;
+            left: -10px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+        }
+
+
+/* === Penyesuaian Sidebar Invoice agar seragam dengan StockPack === */
+#appSidebar {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(56, 189, 248, 0.28) 0%, transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(34, 211, 238, 0.18) 0%, transparent 50%),
+    linear-gradient(168deg, #082f49 0%, #0c4a6e 38%, #0369a1 76%, #0e7490 100%) !important;
+  box-shadow: 0 10px 30px -10px rgba(8, 47, 73, 0.45);
+}
+
+#appSidebar nav button,
+#appSidebar .sidebar-nav-btn,
+#appSidebar [id^="nav-tab-"] {
+  color: rgba(224, 242, 254, 0.88);
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#appSidebar nav button:hover,
+#appSidebar .sidebar-nav-btn:hover,
+#appSidebar [id^="nav-tab-"]:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+
+#appSidebar nav button.active,
+#appSidebar nav button[aria-current="page"],
+#appSidebar .sidebar-nav-btn.active,
+#appSidebar [id^="nav-tab-"].active {
+  background: linear-gradient(90deg, rgba(125, 211, 252, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%) !important;
+  box-shadow: inset 3px 0 0 #7dd3fc, 0 2px 10px rgba(8, 47, 73, 0.28) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+#appSidebar nav button.active svg,
+#appSidebar nav button[aria-current="page"] svg,
+#appSidebar .sidebar-nav-btn.active svg {
+  color: #bae6fd !important;
+}
+
+#appSidebar nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+#appSidebar nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+}
+
+#appSidebar nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+
+/* === Penyeragaman warna tulisan sidebar Invoice dengan StockPack === */
+#appSidebar,
+#appSidebar a,
+#appSidebar button {
+  color: rgba(224, 242, 254, 0.88);
+}
+
+#appSidebar h1,
+#appSidebar h2,
+#appSidebar h3,
+#appSidebar .font-bold,
+#appSidebar .font-extrabold {
+  color: #ffffff;
+}
+
+#appSidebar .text-blue-200,
+#appSidebar .text-blue-100,
+#appSidebar .text-sky-200,
+#appSidebar .text-slate-300,
+#appSidebar .text-slate-400,
+#appSidebar p.text-xs,
+#appSidebar span.text-\[10px\],
+#appSidebar span.text-\[11px\] {
+  color: rgba(186, 230, 253, 0.82) !important;
+}
+
+#appSidebar nav button svg,
+#appSidebar .sidebar-nav-btn svg {
+  color: rgba(186, 230, 253, 0.85);
+}
+
+#appSidebar nav button:hover svg,
+#appSidebar .sidebar-nav-btn:hover svg {
+  color: #ffffff;
+}
+
+#appSidebar input#sidebar-quick-search {
+  color: #ffffff !important;
+}
+
+#appSidebar input#sidebar-quick-search::placeholder {
+  color: rgba(186, 230, 253, 0.65) !important;
+}
+
+
+/* Posisikan switcher modul di bagian paling bawah sidebar */
+.mjm-sidebar-switcher {
+  order: 999 !important;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+
+/* Kunci lebar sidebar tepat 210px agar mengikuti ukuran asli StockPack */
+#appSidebar {
+  width: 210px !important;
+  min-width: 210px !important;
+  max-width: 82vw !important;
+}
+
+
+/* Pastikan warna & bobot font sidebar Invoice identik 100% dengan StockPack */
+#appSidebar nav button,
+#appSidebar nav a,
+#appSidebar nav span {
+  color: rgba(224, 242, 254, 0.88) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+#appSidebar nav button:hover,
+#appSidebar nav button:hover span,
+#appSidebar nav a:hover,
+#appSidebar nav a:hover span {
+  color: #ffffff !important;
+}
+
+#appSidebar nav button.active,
+#appSidebar nav button.active span,
+#appSidebar nav button[aria-current="page"],
+#appSidebar nav button[aria-current="page"] span {
+  color: #ffffff !important;
+}
+
+
+/* === Penyeragaman latar belakang & scroll Invoice agar sama dengan StockPack === */
+html, body {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  min-height: 100vh;
+}
+
+body {
+  background-color: #f1f5f9 !important;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 15% -5%, rgba(14, 165, 233, 0.065), transparent 60%),
+    radial-gradient(ellipse 70% 40% at 95% 5%, rgba(6, 182, 212, 0.055), transparent 55%) !important;
+  background-attachment: fixed !important;
+}
+
+#app-shell-wrap > div.flex-1 {
+  min-height: 100vh;
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+}
+
+
+/* === Custom Scrollbar ramping & modern seperti StockPack === */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.65);
+}
+
+
+/* === Kunci sidebar Invoice agar tetap diam (fixed) seperti StockPack === */
+@media (min-width: 1024px) {
+  #appSidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    height: 100vh !important;
+    overflow-y: auto !important;
+  }
+
+  #app-shell-wrap > div.flex-1 {
+    margin-left: 210px !important;
+    transition: margin-left 0.2s ease-out;
+  }
+
+  #app-shell-wrap:has(#appSidebar.lg\:hidden) > div.flex-1,
+  #app-shell-wrap:has(#appSidebar.hidden) > div.flex-1,
+  body.sidebar-hidden #app-shell-wrap > div.flex-1 {
+    margin-left: 0 !important;
+  }
+}
+
+
+/* Sembunyikan total scrollbar saat loading screen aktif */
+html.mjm-loading,
+body.mjm-loading {
+  overflow: hidden !important;
+  scrollbar-width: none !important;
+}
+
+html.mjm-loading::-webkit-scrollbar,
+body.mjm-loading::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
