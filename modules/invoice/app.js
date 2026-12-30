@@ -6544,14 +6544,33 @@
             return parts.length > 0 ? parts.join(' - ') : BASE_APP_DOC_TITLE;
         }
 
+        let __prevTopDocTitle = null;
+
         function applyDocumentPdfTitle() {
             const pdfTitle = buildDocumentPdfTitle();
-            if (pdfTitle) document.title = pdfTitle;
+            if (pdfTitle) {
+                document.title = pdfTitle;
+                // Saat berjalan di dalam iframe Portal Hub, Chrome memakai window.top.document.title untuk nama file Save as PDF!
+                try {
+                    if (window.top && window.top !== window && window.top.document) {
+                        if (__prevTopDocTitle === null) {
+                            __prevTopDocTitle = window.top.document.title;
+                        }
+                        window.top.document.title = pdfTitle;
+                    }
+                } catch (e) {}
+            }
             return pdfTitle;
         }
 
         function restoreBaseDocumentTitle() {
             if (BASE_APP_DOC_TITLE) document.title = BASE_APP_DOC_TITLE;
+            try {
+                if (__prevTopDocTitle !== null && window.top && window.top !== window && window.top.document) {
+                    window.top.document.title = __prevTopDocTitle;
+                }
+            } catch (e) {}
+            __prevTopDocTitle = null;
         }
 
         window.addEventListener('beforeprint', applyDocumentPdfTitle);
