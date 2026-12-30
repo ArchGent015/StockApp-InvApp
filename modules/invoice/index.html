@@ -79,7 +79,7 @@
         }
     </script>
 
-    <link rel="stylesheet" href="styles.css?v=20261230m">
+    <link rel="stylesheet" href="styles.css?v=20261230o">
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -2267,33 +2267,79 @@
             <div id="rekap-print-preview-body" class="max-w-[1120px] mx-auto bg-white rounded-xl shadow-2xl p-5 sm:p-8 text-slate-900 overflow-x-auto"></div>
         </div>
     </div>
+    <!-- Navigasi Bawah Khusus Selular (Invoice) -->
+    <nav id="inv-mobile-bottom-nav" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 grid grid-cols-6 gap-0.5 no-print" aria-label="Navigasi bawah Invoice">
+        <button type="button" data-inv-tab="dashboard" onclick="switchTab('dashboard')" class="inv-mobile-nav-item active flex flex-col items-center justify-center">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Ringkas</span>
+            <span class="inv-mobile-dot"></span>
+        </button>
+        <button type="button" data-inv-tab="editor" onclick="switchTab('editor')" class="inv-mobile-nav-item flex flex-col items-center justify-center">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Dokumen</span>
+            <span class="inv-mobile-dot"></span>
+        </button>
+        <button type="button" data-inv-tab="buyers" onclick="switchTab('buyers')" class="inv-mobile-nav-item flex flex-col items-center justify-center">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Buyer</span>
+            <span class="inv-mobile-dot"></span>
+        </button>
+        <button type="button" data-inv-tab="products" onclick="switchTab('products')" class="inv-mobile-nav-item flex flex-col items-center justify-center">
+            <i data-lucide="fish" class="w-4 h-4"></i>
+            <span>Produk</span>
+            <span class="inv-mobile-dot"></span>
+        </button>
+        <button type="button" data-inv-tab="rekap" onclick="switchTab('rekap')" class="inv-mobile-nav-item flex flex-col items-center justify-center">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Rekap</span>
+            <span class="inv-mobile-dot"></span>
+        </button>
+        <button type="button" data-inv-tab="settings" onclick="switchTab('settings')" class="inv-mobile-nav-item flex flex-col items-center justify-center">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>Setelan</span>
+            <span class="inv-mobile-dot"></span>
+        </button>
+    </nav>
 </body>
 </html>
 
 <script>
 (function () {
   var MAP = [
-    { id: 'view-dashboard', title: 'Dashboard', sub: 'Ringkasan invoice & aktivitas · Marindo TradeDocs' },
-    { id: 'view-editor',    title: 'Buat / Edit Invoice', sub: 'Editor faktur & dokumen dagang · Marindo TradeDocs' },
-    { id: 'view-buyers',    title: 'Database Buyer', sub: 'Daftar pelanggan & buyer · Marindo TradeDocs' },
-    { id: 'view-products',  title: 'Master Produk', sub: 'Katalog produk & harga · Marindo TradeDocs' },
-    { id: 'view-rekap',     title: 'Rekapitulasi', sub: 'Riwayat & laporan invoice · Marindo TradeDocs' }
+    { id: 'view-dashboard', tab: 'dashboard', title: 'Dashboard', sub: 'Ringkasan invoice & aktivitas · Marindo TradeDocs' },
+    { id: 'view-editor',    tab: 'editor',    title: 'Buat / Edit Invoice', sub: 'Editor faktur & dokumen dagang · Marindo TradeDocs' },
+    { id: 'view-buyers',    tab: 'buyers',    title: 'Database Buyer', sub: 'Daftar pelanggan & buyer · Marindo TradeDocs' },
+    { id: 'view-products',  tab: 'products',  title: 'Master Produk', sub: 'Katalog produk & harga · Marindo TradeDocs' },
+    { id: 'view-rekap',     tab: 'rekap',     title: 'Rekapitulasi', sub: 'Riwayat & laporan invoice · Marindo TradeDocs' },
+    { id: 'view-settings',  tab: 'settings',  title: 'Pengaturan', sub: 'Pengaturan perusahaan · Marindo TradeDocs' }
   ];
   function syncHeaderTitle() {
     var tEl = document.getElementById('mjm-header-page-title');
     var sEl = document.getElementById('mjm-header-page-sub');
-    if (!tEl) return;
+    var activeTab = '';
     for (var i = 0; i < MAP.length; i++) {
       var v = document.getElementById(MAP[i].id);
       if (v && !v.classList.contains('hidden')) {
-        if (tEl.textContent !== MAP[i].title) tEl.textContent = MAP[i].title;
+        activeTab = MAP[i].tab;
+        if (tEl && tEl.textContent !== MAP[i].title) tEl.textContent = MAP[i].title;
         if (sEl && sEl.textContent !== MAP[i].sub) sEl.textContent = MAP[i].sub;
-        return;
+        break;
+      }
+    }
+    if (activeTab) {
+      var btns = document.querySelectorAll('#inv-mobile-bottom-nav .inv-mobile-nav-item');
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].classList.toggle('active', btns[j].getAttribute('data-inv-tab') === activeTab);
       }
     }
   }
   setInterval(syncHeaderTitle, 250);
   document.addEventListener('click', function () { setTimeout(syncHeaderTitle, 60); });
-  window.addEventListener('load', syncHeaderTitle);
+  window.addEventListener('load', function () {
+    syncHeaderTitle();
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      try { window.lucide.createIcons(); } catch (e) {}
+    }
+  });
 })();
 </script>
