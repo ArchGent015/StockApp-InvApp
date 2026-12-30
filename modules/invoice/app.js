@@ -4675,19 +4675,28 @@
         function loadInvoiceFromRekap(invNumber) {
             const inv = getRekapList().find(item => item.invNumber === invNumber);
             if (!inv) {
-                showToast('Data invoice tidak ditemukan.', 'warning');
+                showToast('Data dokumen tidak ditemukan.', 'warning');
                 return;
             }
+            const targetMode = String(inv.docMode || inv.mode || 'INVOICE').toUpperCase();
             switchTab('editor');
             window.__MJM_ORIGINAL_INV_NUMBER__ = invNumber;
-            applyRecapRecordToLogisticsDoc(inv, 'INVOICE');
+            applyRecapRecordToLogisticsDoc(inv, targetMode);
             populateStockOwnerDropdown(inv.stockOwnerId || '');
             if (inv.totalUnit && document.getElementById('table-total-unit')) {
                 document.getElementById('table-total-unit').value = inv.totalUnit;
                 handleTotalUnitChange(inv.totalUnit);
             }
             saveDraftState();
-            showToast(`Invoice ${invNumber} dimuat ke editor.`, 'info');
+            const modeLabelMap = {
+                INVOICE: 'Invoice',
+                PROFORMA_INVOICE: 'Proforma Invoice',
+                PURCHASE_ORDER: 'Purchase Order',
+                DELIVERY_ORDER: 'Surat Jalan',
+                RECEIPT: 'Kwitansi',
+                PACKING_LIST: 'Packing List'
+            };
+            showToast(`${modeLabelMap[targetMode] || 'Dokumen'} ${invNumber} dimuat ke editor.`, 'info');
         }
 
         function deleteInvoiceFromRekap(invNumber) {
@@ -6496,26 +6505,41 @@
         function buildDocumentPdfTitle() {
             const invNum = (document.getElementById('inv-number')?.value || '').trim();
             const custName = (document.getElementById('cust-name')?.value || '').trim();
-            const docMode = (typeof getCurrentDocMode === 'function') ? getCurrentDocMode() : 'INVOICE';
-            const modeLabelMap = {
-                PACKING_LIST: 'Packing List',
-                DELIVERY_ORDER: 'Surat Jalan',
-                RECEIPT: 'Kwitansi',
-                PROFORMA_INVOICE: 'Proforma Invoice',
-                PURCHASE_ORDER: 'Purchase Order'
+            const docMode = (typeof getCurrentDocMode === 'function') ? String(getCurrentDocMode()).toUpperCase() : 'INVOICE';
+            const modePrefixMap = {
+                INVOICE: 'INV',
+                PROFORMA_INVOICE: 'PI',
+                PURCHASE_ORDER: 'PO',
+                DELIVERY_ORDER: 'SJ',
+                RECEIPT: 'KW',
+                PACKING_LIST: 'PL'
             };
             const cleanPart = (s) => String(s || '')
                 .replace(/[\\/:*?"<>|]/g, '-')
                 .replace(/\s+/g, ' ')
                 .trim();
 
+            const prefix = modePrefixMap[docMode] || 'INV';
             const parts = [];
-            if (modeLabelMap[docMode]) parts.push(modeLabelMap[docMode]);
             if (invNum) {
-                const formattedInvNum = cleanPart(invNum).replace(/^([A-Za-z]+)\.(\d+)-(\d+)$/, '$1-$2.$3');
+                let formattedInvNum = cleanPart(invNum).toUpperCase();
+                // Format standar: XXX.204-281226 -> PREFIX-204.281226
+                const matchFull = formattedInvNum.match(/^([A-Z]+)[.\-\s]+(\d+)[.\-\s]+(\d+)$/);
+                if (matchFull) {
+                    formattedInvNum = `${prefix}-${matchFull[2]}.${matchFull[3]}`;
+                } else if (/^\d+[.\-\s]+\d+$/.test(formattedInvNum)) {
+                    formattedInvNum = `${prefix}-${formattedInvNum.replace(/[.\-\s]+/, '.')}`;
+                } else if (!formattedInvNum.startsWith(prefix + '-')) {
+                    formattedInvNum = formattedInvNum.replace(/^([A-Z]+)[.\-]/, `${prefix}-`);
+                    if (!formattedInvNum.startsWith(prefix + '-')) {
+                        formattedInvNum = `${prefix}-${formattedInvNum}`;
+                    }
+                }
                 parts.push(formattedInvNum);
+            } else {
+                parts.push(prefix);
             }
-            if (custName) parts.push(cleanPart(custName));
+            if (custName) parts.push(cleanPart(custName).toUpperCase());
 
             return parts.length > 0 ? parts.join(' - ') : BASE_APP_DOC_TITLE;
         }
