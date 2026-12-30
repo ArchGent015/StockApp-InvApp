@@ -4458,14 +4458,16 @@
             if (inRows.length === 0) {
               return `<div class="border border-slate-300 rounded-lg p-4 text-center text-slate-500 text-xs mb-4">Tidak ada barang masuk pada periode ini.</div>`;
             }
+            const sectionHeading = headingPrefix
+              ? `<div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-emerald-800 mt-1 mb-2 pb-1 border-b border-emerald-200"><span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span><span>${esc(headingPrefix)}</span></div>`
+              : '';
             const ownersPresent = state.owners.filter(o => inRows.some(p => p.ownerId === o.id));
-            return ownersPresent.map(o => {
+            return sectionHeading + ownersPresent.map(o => {
               const rows = inRows.filter(p => p.ownerId === o.id);
               const subMc = rows.reduce((s, p) => s + (Number(p.cartons) || 0), 0);
               const subKg = Math.round(rows.reduce((s, p) => s + (Number(p.totalKg) || 0), 0) * 100) / 100;
               return `
                 <div class="print-section-block">
-                  ${headingPrefix ? `<div class="text-xs font-extrabold uppercase tracking-wide text-emerald-800 mb-1.5">${esc(headingPrefix)}</div>` : ''}
                   ${renderOwnerBanner(o.name, o.color)}
                   <div>
                     <table>
@@ -4486,15 +4488,17 @@
                         </tr>
                       </thead>
                       <tbody>
-                        ${rows.map(p => `
+                        ${rows.map(p => {
+                          const pCode = getProductCode(p);
+                          return `
                           <tr>
                             <td class="text-center whitespace-nowrap tabular-nums">${fmtDate(p.date)}</td>
-                            <td class="font-semibold text-slate-900">${esc(p.product)} <span class="text-sky-700 whitespace-nowrap ml-1">${esc(getProductCode(p))}</span></td>
+                            <td class="font-semibold text-slate-900">${esc(p.product)}${pCode && pCode !== '-' ? ` <span class="text-sky-700 whitespace-nowrap ml-1">${esc(pCode)}</span>` : ''}</td>
                             <td class="text-center whitespace-nowrap">${esc(p.size || '-')}</td>
                             <td class="text-right tabular-nums">${(Number(p.cartons) || 0) > 0 ? fmtInt(p.cartons) : '-'}</td>
                             <td class="text-right tabular-nums font-semibold">${fmtKg(p.totalKg)}</td>
-                          </tr>
-                        `).join('')}
+                          </tr>`;
+                        }).join('')}
                       </tbody>
                       <tfoot>
                         <tr>
@@ -4511,17 +4515,19 @@
           };
 
           const renderOutByOwner = (outRows, headingPrefix) => {
+            const sectionHeading = headingPrefix
+              ? `<div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-amber-800 mt-4 mb-2 pb-1 border-b border-amber-200"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span><span>${esc(headingPrefix)}</span></div>`
+              : '';
             if (outRows.length === 0) {
-              return `<div class="border border-slate-300 rounded-lg p-4 text-center text-slate-500 text-xs mb-4">Tidak ada barang keluar pada periode ini.</div>`;
+              return sectionHeading + `<div class="border border-slate-300 rounded-lg p-4 text-center text-slate-500 text-xs mb-4">Tidak ada barang keluar pada periode ini.</div>`;
             }
             const ownersPresent = state.owners.filter(o => outRows.some(ob => getOutboundInfo(ob).ownerId === o.id));
-            return ownersPresent.map(o => {
+            return sectionHeading + ownersPresent.map(o => {
               const rows = outRows.filter(ob => getOutboundInfo(ob).ownerId === o.id);
               const subMc = rows.reduce((s, ob) => s + (Number(ob.cartons) || 0), 0);
               const subKg = Math.round(rows.reduce((s, ob) => s + (Number(ob.kg) || 0), 0) * 100) / 100;
               return `
                 <div class="print-section-block">
-                  ${headingPrefix ? `<div class="text-xs font-extrabold uppercase tracking-wide text-amber-800 mb-1.5">${esc(headingPrefix)}</div>` : ''}
                   ${renderOwnerBanner(o.name, o.color)}
                   <div>
                     <table>
@@ -6858,5 +6864,152 @@
             if (quickWrap && !quickWrap.contains(e.target)) hideQuick();
           });
         }
+
+        // ---------- Fix klik ikon kalender (native date picker) ----------
+        document.addEventListener('click', e => {
+          const inp = e.target && e.target.closest ? e.target.closest('input[type="date"]') : null;
+          if (!inp || inp.disabled || inp.readOnly) return;
+          if (typeof inp.showPicker === 'function') {
+            try { inp.showPicker(); } catch (err) {}
+          }
+        }, true);
+
+        // ---------- Custom Dropdown Select (seragam dengan Filter Jenis Produk) ----------
+        const spOpenSelects = new Set();
+        const closeAllSpSelects = (exceptWrap = null) => {
+          spOpenSelects.forEach(w => {
+            if (w === exceptWrap) return;
+            w.classList.remove('is-open');
+            const m = w.querySelector(':scope > .sp-select-menu');
+            if (m) m.classList.add('hidden');
+          });
+        };
+
+        const spChevronSvg = '<svg viewBox="0 0 24 24" class="sp-select-chevron" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        const spCheckSvg = '<svg viewBox="0 0 24 24" class="sp-select-check" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+        function spSyncCustomSelect(select) {
+          const wrap = select._spSelectWrap;
+          if (!wrap) return;
+          const btn = wrap.querySelector(':scope > .sp-select-btn');
+          const label = btn ? btn.querySelector('.sp-select-label') : null;
+          const menu = wrap.querySelector(':scope > .sp-select-menu');
+          if (!btn || !label || !menu) return;
+
+          btn.disabled = Boolean(select.disabled);
+          const selectedOpt = select.options[select.selectedIndex] || select.options[0];
+          label.textContent = selectedOpt ? selectedOpt.textContent.trim() : 'Pilih...';
+
+          const opts = Array.from(select.options);
+          menu.innerHTML = opts.map((opt, idx) => {
+            const isSel = opt.selected || (select.selectedIndex < 0 && idx === 0);
+            const disAttr = opt.disabled ? ' disabled' : '';
+            return `<button type="button" class="sp-select-option${isSel ? ' is-selected' : ''}" data-opt-idx="${idx}"${disAttr}><span class="truncate">${esc(opt.textContent.trim())}</span>${isSel ? spCheckSvg : ''}</button>`;
+          }).join('');
+
+          menu.querySelectorAll('.sp-select-option').forEach(optBtn => {
+            optBtn.addEventListener('click', ev => {
+              ev.stopPropagation();
+              const idx = Number(optBtn.dataset.optIdx);
+              const targetOpt = select.options[idx];
+              if (!targetOpt || targetOpt.disabled) return;
+              const prev = select.value;
+              select.selectedIndex = idx;
+              select.value = targetOpt.value;
+              wrap.classList.remove('is-open');
+              menu.classList.add('hidden');
+              spSyncCustomSelect(select);
+              if (prev !== targetOpt.value) {
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            });
+          });
+        }
+
+        function spEnhanceSelect(select) {
+          if (!select || select.dataset.spEnhanced === '1') return;
+          if (select.multiple || select.dataset.nativeSelect === 'true' || select.id === 'previewProductSelect') return;
+          if (select.classList.contains('hidden')) return;
+
+          select.dataset.spEnhanced = '1';
+          const wrap = document.createElement('div');
+          wrap.className = 'sp-select-wrap';
+          const cls = select.className || '';
+          const isFullWidth = /\bw-full\b/.test(cls);
+          const isCompact = /\b(h-7|h-8|py-1)\b/.test(cls) && select.closest('table');
+          const isXs = /\btext-xs\b/.test(cls);
+          if (isCompact) wrap.classList.add('sp-select-compact');
+          else if (!isFullWidth) wrap.classList.add('sp-select-inline');
+          if (isXs) wrap.classList.add('sp-select-xs');
+
+          select.parentNode.insertBefore(wrap, select);
+          wrap.appendChild(select);
+          select.classList.add('sp-native-select-hidden');
+          select._spSelectWrap = wrap;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sp-select-btn';
+          btn.innerHTML = `<span class="sp-select-label"></span>${spChevronSvg}`;
+
+          const menu = document.createElement('div');
+          menu.className = 'sp-select-menu hidden';
+
+          wrap.appendChild(btn);
+          wrap.appendChild(menu);
+          spOpenSelects.add(wrap);
+
+          btn.addEventListener('click', ev => {
+            ev.stopPropagation();
+            if (btn.disabled) return;
+            const willOpen = menu.classList.contains('hidden');
+            closeAllSpSelects(willOpen ? wrap : null);
+            const rpfMenu = document.getElementById('rekapProductFilterMenu');
+            if (willOpen && rpfMenu) rpfMenu.classList.add('hidden');
+            if (willOpen) {
+              spSyncCustomSelect(select);
+              menu.classList.remove('hidden');
+              wrap.classList.add('is-open');
+            } else {
+              menu.classList.add('hidden');
+              wrap.classList.remove('is-open');
+            }
+          });
+
+          select.addEventListener('change', () => spSyncCustomSelect(select));
+
+          const optObserver = new MutationObserver(() => spSyncCustomSelect(select));
+          optObserver.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'selected'] });
+
+          spSyncCustomSelect(select);
+        }
+
+        const spEnhanceAllSelects = (root = document) => {
+          root.querySelectorAll('select').forEach(spEnhanceSelect);
+        };
+
+        document.addEventListener('click', ev => {
+          if (!ev.target.closest || !ev.target.closest('.sp-select-wrap')) {
+            closeAllSpSelects(null);
+          }
+        });
+        document.addEventListener('keydown', ev => {
+          if (ev.key === 'Escape') closeAllSpSelects(null);
+        });
+        document.getElementById('rekapProductFilterBtn')?.addEventListener('click', () => {
+          closeAllSpSelects(null);
+        });
+
+        spEnhanceAllSelects(document);
+        const bodySelectObs = new MutationObserver(mutations => {
+          for (const m of mutations) {
+            m.addedNodes.forEach(node => {
+              if (node.nodeType !== 1) return;
+              if (node.tagName === 'SELECT') spEnhanceSelect(node);
+              else if (node.querySelectorAll) spEnhanceAllSelects(node);
+            });
+          }
+        });
+        bodySelectObs.observe(document.body, { childList: true, subtree: true });
       });
     })();
