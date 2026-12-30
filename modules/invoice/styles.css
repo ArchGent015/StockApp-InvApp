@@ -3328,6 +3328,23 @@ body.mjm-loading::-webkit-scrollbar {
     -webkit-tap-highlight-color: transparent !important;
   }
 
+  /* Kunci header Invoice tetap di atas di iPhone & iPad */
+  #app-main-header {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 30 !important;
+    background-color: #ffffff !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.95) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  #app-shell-wrap > div.flex-1 {
+    padding-top: calc(3.5rem + env(safe-area-inset-top)) !important;
+  }
+
   /* Tombol header nyaman disentuh */
   #app-main-header button {
     touch-action: manipulation !important;
@@ -3433,5 +3450,222 @@ body.mjm-loading::-webkit-scrollbar {
 
   #app-shell-wrap > div.flex-1 {
     padding-bottom: calc(3.6rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* === RAPIKAN FONT, LEBAR INPUT & DROPDOWN INVOICE DI iPAD + iPHONE (Desktop Tetap Aman) === */
+@media (max-width: 1023px) {
+  /* Cegah email user di header kanan terpotong tepi layar */
+  #app-main-header {
+    overflow: hidden !important;
+  }
+  #app-main-header #user-email-display,
+  #app-main-header .user-email-text,
+  #app-main-header [id*="user-email"],
+  #app-main-header [id*="auth-user"] {
+    max-width: 135px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  /* Dropdown Owner Stok & Sumber Invoice: jangan terpotong panah chevron */
+  #stock-owner-wrap,
+  #rekap-source-doc-wrap {
+    width: auto !important;
+    max-width: 100% !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  #stock-owner-select,
+  #rekap-source-doc-select {
+    max-width: none !important;
+    width: auto !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding-right: 1.5rem !important;
+  }
+
+  /* Dropdown dark navy toolbar agar lega & tidak menabrak chevron */
+  #view-editor select#inv-currency,
+  #view-editor select#inv-category-select,
+  #view-editor select#inv-status,
+  #view-editor select#doc-mode-select {
+    padding-right: 1.25rem !important;
+    min-height: 2rem !important;
+  }
+
+  /* Kontak perusahaan (Telp/WA, Email, Website): lebar penuh, nol terpotong */
+  #company-contact-list > div {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
+  }
+  #company-contact-list > div > span {
+    flex-shrink: 0 !important;
+    min-width: 4.6rem !important;
+    font-size: 12px !important;
+  }
+  #company-contact-list input.doc-input {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0.2rem 0.35rem !important;
+  }
+
+  /* Metadata dokumen kanan (No. Invoice, Tanggal Invoice, Jatuh Tempo, PO) */
+  #company-header-section {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+  }
+  #company-header-left,
+  #company-header-right {
+    width: 100% !important;
+    align-items: stretch !important;
+    text-align: left !important;
+  }
+  #doc-title-badge {
+    width: 100% !important;
+    text-align: center !important;
+  }
+  #company-header-right table {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 0.25rem !important;
+  }
+  #company-header-right table td:first-child {
+    width: 7.75rem !important;
+    white-space: nowrap !important;
+    text-align: left !important;
+    padding-right: 0.5rem !important;
+    font-size: 12.5px !important;
+  }
+  #company-header-right table td:last-child,
+  #company-header-right table td > div.relative {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  #inv-number,
+  #inv-date-display,
+  #inv-due-date-display,
+  #inv-po {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 185px !important;
+    text-align: left !important;
+    min-height: 2.35rem !important;
+    padding: 0.35rem 0.65rem !important;
+  }
+
+  /* Dropdown "-- Database Buyer --" tidak terpotong di iPad maupun iPhone */
+  #buyer-quick-select {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    padding-right: 1.5rem !important;
+    min-height: 2.35rem !important;
+  }
+  #section-buyer-shipping .no-print.flex.items-center.gap-1\.5 {
+    width: 100% !important;
+  }
+  #section-buyer-shipping button[onclick*="saveCurrentBuyerQuick"] {
+    flex-shrink: 0 !important;
+    min-height: 2.35rem !important;
+    padding: 0.3rem 0.75rem !important;
+  }
+
+  /* Label mikro sedikit lebih seimbang di sebelah input 16px */
+  #view-editor .editor-micro-label {
+    font-size: 10.5px !important;
+    letter-spacing: 0.03em !important;
+  }
+
+  /* Tabel item barang selalu lega & rapi */
+  #section-items-table .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: auto !important;
+  }
+  #invoice-items-table {
+    min-width: 920px !important;
+  }
+
+  /* === POLISH 5 HALAMAN LAINNYA DI iPAD & iPHONE (Desktop Tetap Aman) === */
+
+  /* 1. Dashboard (#view-dashboard) */
+  #dash-monthly-chart {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #view-dashboard table:has(#dash-recent-tbody) {
+    min-width: 560px !important;
+  }
+
+  /* 2. Database Buyer (#view-buyers) */
+  #buyer-form-address {
+    min-height: 4.5rem !important;
+    line-height: 1.45 !important;
+  }
+  #buyer-search {
+    min-height: 2.5rem !important;
+    width: 100% !important;
+  }
+  #view-buyers table:has(#buyers-table-body) {
+    min-width: 560px !important;
+  }
+
+  /* 3. Master Produk (#view-products) */
+  #product-search {
+    min-height: 2.5rem !important;
+    width: 100% !important;
+  }
+  #view-products input:not([type="checkbox"]):not([type="radio"]),
+  #view-products select {
+    min-height: 2.5rem !important;
+  }
+  #view-products table:has(#products-table-body) {
+    min-width: 580px !important;
+  }
+
+  /* 4. Rekapitulasi (#view-rekap) */
+  #view-rekap .rekap-action-toolbar {
+    width: 100% !important;
+  }
+  #view-rekap .rekap-action-toolbar button {
+    min-height: 2.4rem !important;
+  }
+  #view-rekap input:not([type="checkbox"]):not([type="radio"]),
+  #view-rekap select {
+    min-height: 2.6rem !important;
+  }
+  #rekap-quick-status-chips button {
+    min-height: 2rem !important;
+  }
+  #view-rekap table:has(#rekap-monthly-summary-body) {
+    min-width: 540px !important;
+  }
+  #view-rekap table:has(#rekap-table-body) {
+    min-width: 820px !important;
+  }
+
+  /* 5. Pengaturan Perusahaan (#view-settings) */
+  #set-comp-address,
+  #set-bank-account {
+    min-height: 4.5rem !important;
+    line-height: 1.45 !important;
+  }
+  #view-settings input:not([type="checkbox"]):not([type="radio"]) {
+    min-height: 2.6rem !important;
+  }
+  #view-settings > div:first-child .flex.items-center.gap-2.shrink-0 {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+  #view-settings > div:first-child .flex.items-center.gap-2.shrink-0 button {
+    flex: 1 1 auto !important;
+    min-height: 2.5rem !important;
   }
 }
