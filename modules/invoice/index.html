@@ -1190,6 +1190,10 @@
                                     <option value="" data-inv-i18n="opt_prod_cat">-- Ambil dari Katalog Produk --</option>
                                 </select>
                             </div>
+                            <button type="button" id="btn-catalog-multi-select" onclick="openCatalogMultiSelectModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-ocean-50 hover:bg-ocean-100 text-ocean-800 border border-ocean-200 shadow-2xs transition cursor-pointer whitespace-nowrap" title="Pilih beberapa produk sekaligus sesuai urutan klik">
+                                <i data-lucide="list-checks" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
+                                <span>Multi Pilih</span>
+                            </button>
                         </div>
                         <button type="button" onclick="switchTab('products')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-ocean-700 hover:text-navy-950 hover:bg-white transition cursor-pointer">
                             <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
@@ -2195,7 +2199,7 @@
     <!-- ===================================================================== -->
     <script src="../../js/integration-bridge.js"></script>
     <script src="auth.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=20261230i"></script>
 
     <!-- MODAL PRATINJAU CETAK (F4 / PDF) -->
     <div id="print-preview-modal" class="no-print hidden fixed inset-0 z-[9997] flex flex-col bg-slate-800/95 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="pp-modal-title">
@@ -2300,6 +2304,47 @@
             <span class="inv-mobile-dot"></span>
         </button>
     </nav>
+
+    <!-- Modal Multi-Select Katalog Produk (Urutan mengikuti urutan klik 1 -> akhir) -->
+    <div id="catalog-multi-select-modal" class="no-print fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="catalog-ms-title">
+        <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88dvh]">
+            <!-- Header -->
+            <div class="px-4 py-3.5 bg-gradient-to-r from-navy-950 via-navy-900 to-sky-900 text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <h3 id="catalog-ms-title" class="text-sm font-bold flex items-center gap-2">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-sky-300 shrink-0"></i>
+                        <span>Multi Pilih Katalog Produk</span>
+                    </h3>
+                    <p class="text-[11px] text-sky-100/85 mt-0.5">Urutan di tabel invoice mengikuti urutan Anda memilih (1 → terakhir).</p>
+                </div>
+                <button type="button" onclick="closeCatalogMultiSelectModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 cursor-pointer transition" aria-label="Tutup">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Search & Ordered Summary -->
+            <div class="p-3.5 border-b border-slate-200 bg-slate-50/80 space-y-2.5 shrink-0">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="catalog-ms-search" oninput="renderCatalogMultiSelectList()" placeholder="Cari nama produk atau size..." class="w-full h-10 pl-9 pr-3 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ocean-500/20 focus:border-ocean-600 transition">
+                </div>
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-slate-700">Dipilih: <strong id="catalog-ms-count" class="text-ocean-700">0</strong> produk</span>
+                    <button type="button" onclick="resetCatalogMultiSelect()" class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer">Reset Pilihan</button>
+                </div>
+                <div id="catalog-ms-order-preview" class="hidden flex flex-wrap gap-1.5 max-h-20 overflow-y-auto pt-0.5"></div>
+            </div>
+
+            <!-- Product List -->
+            <div id="catalog-ms-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 p-2"></div>
+
+            <!-- Footer -->
+            <div class="px-4 py-3 border-t border-slate-200 bg-white flex items-center justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeCatalogMultiSelectModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">Batal</button>
+                <button type="button" id="catalog-ms-apply-btn" onclick="applyCatalogMultiSelect()" disabled class="px-4 py-2 rounded-xl text-xs font-bold bg-ocean-600 hover:bg-ocean-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white shadow-xs transition cursor-pointer">Tambahkan (0)</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
 

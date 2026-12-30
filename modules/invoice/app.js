@@ -3532,13 +3532,14 @@
             }
         }
 
-        function applySelectedProductCatalog(productId) {
+        function applySelectedProductCatalog(productId, options) {
+            const opts = options || {};
             const select = document.getElementById('product-quick-select');
-            if (!productId) return;
+            if (!productId) return false;
 
             const prod = getProductsList().find(p => String(p.id) === String(productId));
-            if (select) select.value = '';
-            if (!prod) return;
+            if (select && !opts.skipRender) select.value = '';
+            if (!prod) return false;
 
             const unit = prod.unit || 'Box';
             const isWeightOrPieceUnit = (unit === 'Kg' || unit === 'Ton' || unit === 'Ekor');
@@ -3569,8 +3570,9 @@
                 }
             }
 
+            const uidBase = Date.now() + Math.floor(Math.random() * 10000);
             const newVariant = {
-                id: Date.now() + 1,
+                id: uidBase + 1,
                 spec: prod.spec || '',
                 qty: autoQty,
                 unit: unit,
@@ -3596,28 +3598,228 @@
 
                 if (isFirstRowBlank) {
                     invoiceItems[0] = {
-                        id: Date.now(),
+                        id: uidBase,
                         name: prod.name || '',
                         variants: [newVariant]
                     };
                 } else {
                     invoiceItems.push({
-                        id: Date.now(),
+                        id: uidBase,
                         name: prod.name || '',
                         variants: [newVariant]
                     });
                 }
             }
 
-            renderItemsTable();
-            autoSyncContainerLampiranIfEnabled();
-            saveDraftState();
-            showToast(
-                autoStockInfo
-                    ? `Produk "${prod.name}" ditambahkan (${autoStockInfo} — dapat diubah/dikurangi).`
-                    : `Produk "${prod.name}" ditambahkan ke tabel.`,
-                'info'
-            );
+            if (!opts.skipRender) {
+                renderItemsTable();
+                autoSyncContainerLampiranIfEnabled();
+                saveDraftState();
+            }
+            if (!opts.silent) {
+                showToast(
+                    autoStockInfo
+                        ? `Produk "${prod.name}" ditambahkan (${autoStockInfo} — dapat diubah/dikurangi).`
+                        : `Produk "${prod.name}" ditambahkan ke tabel.`,
+                    'info'
+                );
+            }
+            return true;
+        }
+
+        // === MULTI-SELECT KATALOG PRODUK (Urutan sesuai klik pertama -> terakhir) ===
+        let catalogMultiSelectedIds = [];
+
+        function getCatalogStockSnapshotMap() {
+            const spStockMap = {};
+            const normKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            try {
+                const rawSp = localStorage.getItem('stokpack_inventory_v1');
+                if (rawSp) {
+                    const sp = JSON.parse(rawSp);
+                    if (sp) {
+                        const unitMap = {};
+                        (sp.products || []).forEach(spProd => {
+                            const n = normKey(spProd.name || spProd.nama);
+                            const s = normKey(spProd.size || spProd.ukuran);
+                            const unit = spProd.unit || spProd.satuan || 'MC';
+                            if (n) {
+                                unitMap[n + '|' + s] = unit;
+                                if (!(n in unitMap)) unitMap[n] = unit;
+                            }
+                        });
+                        const ensure = (key, unit) => {
+                            if (!spStockMap[key]) spStockMap[key] = { stock: 0, kg: 0, unit: unit || 'MC' };
+                            return spStockMap[key];
+                        };
+                        (sp.packings || []).forEach(pk => {
+                            const n = normKey(pk.product || pk.name || pk.nama);
+                            const s = normKey(pk.size || pk.ukuran);
+                            if (!n) return;
+                            const u = unitMap[n + '|' + s] || unitMap[n] || 'MC';
+                            const c = Number(pk.cartons != null ? pk.cartons : (pk.qty || 0));
+                            const kg = Number(pk.totalKg || (c * Number(pk.kgPerCarton || 0)) || 0);
+                            const exact = ensure(n + '|' + s, u);
+                            exact.stock += c; exact.kg += kg;
+                            const byName = ensure(n, u);
+                            byName.stock += c; byName.kg += kg;
+                        });
+                        (sp.outbounds || []).forEach(ob => {
+                            const n = normKey(ob.product || ob.name || ob.nama);
+                            const s = normKey(ob.size || ob.ukuran);
+                            if (!n) return;
+                            const u = unitMap[n + '|' + s] || unitMap[n] || 'MC';
+                            const c = Number(ob.cartons != null ? ob.cartons : (ob.qty || 0));
+                            const kg = Number(ob.kg || (c * Number(ob.kgPerCarton || 0)) || 0);
+                            const exact = ensure(n + '|' + s, u);
+                            exact.stock -= c; exact.kg -= kg;
+                            const byName = ensure(n, u);
+                            byName.stock -= c; byName.kg -= kg;
+                        });
+                    }
+                }
+            } catch (e) {}
+            return { spStockMap, normKey };
+        }
+
+        function openCatalogMultiSelectModal() {
+            const modal = document.getElementById('catalog-multi-select-modal');
+            if (!modal) return;
+            catalogMultiSelectedIds = [];
+            const searchEl = document.getElementById('catalog-ms-search');
+            if (searchEl) searchEl.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderCatalogMultiSelectList();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                try { window.lucide.createIcons(); } catch (e) {}
+            }
+        }
+
+        function closeCatalogMultiSelectModal() {
+            const modal = document.getElementById('catalog-multi-select-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetCatalogMultiSelect() {
+            catalogMultiSelectedIds = [];
+            renderCatalogMultiSelectList();
+        }
+
+        function toggleCatalogMultiSelectItem(productId) {
+            const idStr = String(productId);
+            const idx = catalogMultiSelectedIds.indexOf(idStr);
+            if (idx === -1) {
+                catalogMultiSelectedIds.push(idStr);
+            } else {
+                catalogMultiSelectedIds.splice(idx, 1);
+            }
+            renderCatalogMultiSelectList();
+        }
+
+        function renderCatalogMultiSelectList() {
+            const listEl = document.getElementById('catalog-ms-list');
+            const countEl = document.getElementById('catalog-ms-count');
+            const applyBtn = document.getElementById('catalog-ms-apply-btn');
+            const previewEl = document.getElementById('catalog-ms-order-preview');
+            const searchEl = document.getElementById('catalog-ms-search');
+            if (!listEl) return;
+
+            const products = getProductsList();
+            const q = String(searchEl ? searchEl.value : '').trim().toLowerCase();
+            const { spStockMap, normKey } = getCatalogStockSnapshotMap();
+
+            const totalSelected = catalogMultiSelectedIds.length;
+            if (countEl) countEl.textContent = String(totalSelected);
+            if (applyBtn) {
+                applyBtn.disabled = totalSelected === 0;
+                applyBtn.textContent = `Tambahkan (${totalSelected})`;
+            }
+
+            if (previewEl) {
+                if (totalSelected === 0) {
+                    previewEl.classList.add('hidden');
+                    previewEl.innerHTML = '';
+                } else {
+                    previewEl.classList.remove('hidden');
+                    previewEl.innerHTML = catalogMultiSelectedIds.map((id, i) => {
+                        const prod = products.find(p => String(p.id) === id);
+                        if (!prod) return '';
+                        const spec = prod.spec ? ` (${prod.spec})` : '';
+                        return `<button type="button" onclick="toggleCatalogMultiSelectItem('${escapeHtml(id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ocean-100 hover:bg-rose-100 text-ocean-900 hover:text-rose-800 border border-ocean-200 text-[10.5px] font-semibold transition cursor-pointer" title="Klik untuk hapus dari urutan">
+                            <span class="w-4 h-4 rounded-full bg-ocean-700 text-white text-[9.5px] font-bold inline-flex items-center justify-center shrink-0">${i + 1}</span>
+                            <span class="truncate max-w-[160px]">${escapeHtml(prod.name)}${escapeHtml(spec)}</span>
+                        </button>`;
+                    }).join('');
+                }
+            }
+
+            const sortedProducts = [...products].sort((a, b) => {
+                const nameCmp = String(a.name || a.nama || '').trim().localeCompare(String(b.name || b.nama || '').trim(), 'id', { sensitivity: 'base', numeric: true });
+                if (nameCmp !== 0) return nameCmp;
+                return String(a.spec || a.size || '').trim().localeCompare(String(b.spec || b.size || '').trim(), 'id', { sensitivity: 'base', numeric: true });
+            }).filter(p => {
+                if (!q) return true;
+                const hay = `${p.name || ''} ${p.spec || ''} ${p.size || ''} ${p.unit || ''}`.toLowerCase();
+                return hay.includes(q);
+            });
+
+            if (sortedProducts.length === 0) {
+                listEl.innerHTML = `<div class="py-10 px-4 text-center text-xs text-slate-400">Produk tidak ditemukan.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = sortedProducts.map(p => {
+                const idStr = String(p.id);
+                const orderIdx = catalogMultiSelectedIds.indexOf(idStr);
+                const isSelected = orderIdx !== -1;
+                const specLabel = p.spec ? ` (${p.spec})` : '';
+                const currLabel = p.currency === 'USD' ? '$' : 'Rp';
+                const priceLabel = Number(p.price) > 0 ? `${currLabel} ${formatPlainNumber(p.price, p.currency || 'IDR')}` : '';
+
+                const nKey = normKey(p.name || p.nama);
+                const sKey = normKey(p.spec || p.size);
+                const spInfo = spStockMap[nKey + '|' + sKey] || spStockMap[nKey];
+                const finalUnit = spInfo ? spInfo.unit : (p.unit || 'MC');
+                const isKgUnit = String(finalUnit).toLowerCase() === 'kg';
+                const finalStock = spInfo
+                    ? ((isKgUnit || (spInfo.stock === 0 && spInfo.kg > 0)) ? spInfo.kg : spInfo.stock)
+                    : (p.stock != null ? Number(p.stock) : 0);
+
+                return `<button type="button" onclick="toggleCatalogMultiSelectItem('${escapeHtml(idStr)}')" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition cursor-pointer ${isSelected ? 'bg-ocean-50/90 hover:bg-ocean-100/80 ring-1 ring-inset ring-ocean-300' : 'hover:bg-slate-50'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-full shrink-0 inline-flex items-center justify-center text-[11px] font-bold transition ${isSelected ? 'bg-ocean-600 text-white shadow-2xs' : 'border-2 border-slate-300 text-transparent bg-white'}">${isSelected ? (orderIdx + 1) : ''}</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-navy-950 truncate">${escapeHtml(p.name || '')}<span class="font-semibold text-slate-600">${escapeHtml(specLabel)}</span></p>
+                            ${priceLabel ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(priceLabel)}</p>` : ''}
+                        </div>
+                    </div>
+                    <span class="shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${finalStock > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' : 'bg-slate-100 text-slate-500 border border-slate-200'}">Stok: ${finalStock} ${escapeHtml(finalUnit)}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function applyCatalogMultiSelect() {
+            if (!catalogMultiSelectedIds.length) return;
+            const orderedIds = [...catalogMultiSelectedIds];
+            let addedCount = 0;
+
+            orderedIds.forEach(id => {
+                if (applySelectedProductCatalog(id, { skipRender: true, silent: true })) {
+                    addedCount++;
+                }
+            });
+
+            if (addedCount > 0) {
+                renderItemsTable();
+                autoSyncContainerLampiranIfEnabled();
+                saveDraftState();
+                showToast(`${addedCount} produk ditambahkan sesuai urutan pilihan.`, 'info');
+            }
+            catalogMultiSelectedIds = [];
+            closeCatalogMultiSelectModal();
         }
 
         async function handleSaveProductForm(event) {
