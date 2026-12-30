@@ -1205,3 +1205,241 @@ select.sp-native-select-hidden {
     padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
   }
 }
+
+/* === iPad (768px - 1023px) & Perangkat Sentuh: Safe-Area, Navigasi Bawah & Anti Auto-Zoom === */
+@media (max-width: 1023px), (pointer: coarse) and (hover: none), (orientation: landscape) and (max-height: 540px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea,
+  .sp-select-btn {
+    font-size: 16px !important;
+  }
+
+  button, a, input, select, textarea, .sp-select-btn {
+    touch-action: manipulation;
+  }
+
+  textarea {
+    resize: none !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  #mainContent > header {
+    padding-top: max(0.625rem, env(safe-area-inset-top)) !important;
+    padding-bottom: 0.625rem !important;
+    padding-left: max(1rem, env(safe-area-inset-left)) !important;
+    padding-right: max(1rem, env(safe-area-inset-right)) !important;
+  }
+
+  #sidebar {
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+  }
+
+  #mainContent {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-top: 1px solid rgba(203, 213, 225, 0.85) !important;
+    box-shadow: 0 -6px 20px -8px rgba(15, 23, 42, 0.14) !important;
+    padding-top: 0.375rem !important;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom)) !important;
+    padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item {
+    min-height: 44px;
+    border-radius: 0.65rem;
+  }
+
+  #toastContainer {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* === FINAL UNIFIED NAVIGATION FIX: iPhone & iPad (Potret + Lanskap, Desktop Tetap Aman) === */
+@media (max-width: 1023px) {
+  /* Semua tombol navigasi bawah: warna, tap highlight, active state & lebar selalu konsisten */
+  nav[aria-label="Navigasi bawah"] {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-top: 1px solid rgba(203, 213, 225, 0.9) !important;
+    box-shadow: 0 -6px 20px -8px rgba(15, 23, 42, 0.14) !important;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    z-index: 40 !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    color: #64748b !important;
+    background-color: transparent !important;
+    border: 0 !important;
+    border-radius: 0.65rem !important;
+    font-weight: 500 !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item svg,
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item i {
+    flex-shrink: 0 !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item span:not(.mobile-dot) {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item.active {
+    color: #0284c7 !important;
+    background-color: #e0f2fe !important;
+    font-weight: 700 !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item.active .mobile-dot {
+    opacity: 1 !important;
+    background-color: #0284c7 !important;
+  }
+
+  /* Tombol navigasi di sidebar (HP & iPad) */
+  #sidebar .nav-item {
+    min-height: 44px !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  /* Tombol header (hamburger / aksi) nyaman disentuh */
+  #mainContent > header button {
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+}
+
+/* iPhone Potret (<= 767px, tinggi normal) */
+@media (max-width: 767px) and (min-height: 541px) {
+  nav[aria-label="Navigasi bawah"] {
+    max-width: none !important;
+    margin: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-radius: 0 !important;
+    padding: 0.375rem max(0.375rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.375rem, env(safe-area-inset-left)) !important;
+    gap: 0.125rem !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item {
+    flex-direction: column !important;
+    min-height: 48px !important;
+    padding: 0.3rem 0.125rem !important;
+    gap: 2px !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item span:not(.mobile-dot) {
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+  }
+
+  #mainContent {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* iPad Potret (768px - 1023px, tinggi > 540px — TIDAK menimpa iPhone lanskap!) */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 541px) {
+  nav[aria-label="Navigasi bawah"] {
+    max-width: 720px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    border-left: 1px solid #cbd5e1 !important;
+    border-right: 1px solid #cbd5e1 !important;
+    border-top-left-radius: 1rem !important;
+    border-top-right-radius: 1rem !important;
+    padding: 0.45rem 0.75rem max(0.5rem, env(safe-area-inset-bottom)) 0.75rem !important;
+    gap: 0.35rem !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item {
+    flex-direction: column !important;
+    min-height: 52px !important;
+    padding: 0.4rem 0.35rem !important;
+    gap: 3px !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item span:not(.mobile-dot) {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+  }
+
+  #mainContent {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* iPhone Lanskap (termasuk 844-932px lebar, tinggi <= 540px — PRIORITAS TERTINGGI) */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
+  nav[aria-label="Navigasi bawah"] {
+    max-width: none !important;
+    margin: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-radius: 0 !important;
+    padding: 0.25rem max(0.6rem, env(safe-area-inset-right)) max(0.25rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left)) !important;
+    gap: 0.25rem !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item {
+    flex-direction: row !important;
+    min-height: 36px !important;
+    padding: 0.25rem 0.4rem !important;
+    gap: 0.35rem !important;
+    border-radius: 0.5rem !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item span:not(.mobile-dot) {
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-dot {
+    display: none !important;
+  }
+
+  #sidebar .nav-item {
+    min-height: 38px !important;
+    padding: 6px 10px !important;
+  }
+
+  #mainContent {
+    padding-bottom: calc(3.6rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  #toastContainer {
+    bottom: calc(3.6rem + env(safe-area-inset-bottom)) !important;
+  }
+}
