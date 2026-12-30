@@ -4,14 +4,140 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PT Marindo Jaya Maros — Portal Stok &amp; Invoice</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAA/1BMVEUAAAAQh8YZl8YjqMgntNMGJzUMe7sShb0DGyUDExoHSW8docgHN1AKaJwWh7IPSFcYepUMdrEQWG4IV4Mdi6cKYpIhmrUbg5kMOUQKVn0JXIwMfsETZ4IYdYoTdZ4dlbQYkLsELkUHTXYSVGIXaXsWa30JbKUReKMdstMgla0LMTkGP2AGP2AGQGERUF4YboAfob0iobwjpMBUv9ZmxNiq2uUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQFeFSAAAAQHRSTlMA/v37/hP19QoEUvwrp9EwjdNMdrGRz5Ica4j+bHek0ekhYjtdYrWz/7wVPkA/OF/g3N7///kAAAAAAAAAAAAAbK9GKwAAAbBJREFUeNrtlVl3gyAQhTNsIiLumj1p0n1f//9fKyBp2lRTe3pOn7hPOch3mbmDcTTy8vLy8hoqnsV/4sMM4E8OFQQQiUGldq5SzS9zOsQg69wVa4NAKbWcJz+4cJDf+xeZ5gEhFGFMyFOahD30hGqD6nD1hoHjEcJG5PLxtLvTExCUwVd7Hmvc8REujUH09nKJ806HDWIMJp9XxAyYxt355ZYYh1cSYdJ0OhR6O9qnQM9BO+74CDdjaxCZPuruIITZm1P7MJyA48HmZ6CaWOGrvHcMYqnWKTU/mMZZoAMwx6s0ba7INX84O83vx/zH6ySnFmfm8CB1JY3o/hKE4TFetIUbZRN5MBYpqgu1RmhVzsf9FlQU02kh5NdaqSyyNlB3qepk2KsUV0JsitjVtePtpSr5EIMpcg25RFvcjoM8974ct8Bi4Z7exRnb48jSeJUu0hoT3OcQChticeJCDLlUO57gJmlrpwuCewfCK4AZmEIkpVTOgxYnpNx+6pw25ZFhGIvZR3KmeVKfHdacHJsFF+cf0evoVovk9/+HNCkuVLBWZZqPQ/998vLy8voPvQPCBBRT3CpxBQAAAABJRU5ErkJggg==" />
+  <link rel="shortcut icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAA/1BMVEUAAAAQh8YZl8YjqMgntNMGJzUMe7sShb0DGyUDExoHSW8docgHN1AKaJwWh7IPSFcYepUMdrEQWG4IV4Mdi6cKYpIhmrUbg5kMOUQKVn0JXIwMfsETZ4IYdYoTdZ4dlbQYkLsELkUHTXYSVGIXaXsWa30JbKUReKMdstMgla0LMTkGP2AGP2AGQGERUF4YboAfob0iobwjpMBUv9ZmxNiq2uUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQFeFSAAAAQHRSTlMA/v37/hP19QoEUvwrp9EwjdNMdrGRz5Ica4j+bHek0ekhYjtdYrWz/7wVPkA/OF/g3N7///kAAAAAAAAAAAAAbK9GKwAAAbBJREFUeNrtlVl3gyAQhTNsIiLumj1p0n1f//9fKyBp2lRTe3pOn7hPOch3mbmDcTTy8vLy8hoqnsV/4sMM4E8OFQQQiUGldq5SzS9zOsQg69wVa4NAKbWcJz+4cJDf+xeZ5gEhFGFMyFOahD30hGqD6nD1hoHjEcJG5PLxtLvTExCUwVd7Hmvc8REujUH09nKJ806HDWIMJp9XxAyYxt355ZYYh1cSYdJ0OhR6O9qnQM9BO+74CDdjaxCZPuruIITZm1P7MJyA48HmZ6CaWOGrvHcMYqnWKTU/mMZZoAMwx6s0ba7INX84O83vx/zH6ySnFmfm8CB1JY3o/hKE4TFetIUbZRN5MBYpqgu1RmhVzsf9FlQU02kh5NdaqSyyNlB3qepk2KsUV0JsitjVtePtpSr5EIMpcg25RFvcjoM8974ct8Bi4Z7exRnb48jSeJUu0hoT3OcQChticeJCDLlUO57gJmlrpwuCewfCK4AZmEIkpVTOgxYnpNx+6pw25ZFhGIvZR3KmeVKfHdacHJsFF+cf0evoVovk9/+HNCkuVLBWZZqPQ/998vLy8voPvQPCBBRT3CpxBQAAAABJRU5ErkJggg==" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAA/1BMVEUAAAAQh8YZl8YjqMgntNMGJzUMe7sShb0DGyUDExoHSW8docgHN1AKaJwWh7IPSFcYepUMdrEQWG4IV4Mdi6cKYpIhmrUbg5kMOUQKVn0JXIwMfsETZ4IYdYoTdZ4dlbQYkLsELkUHTXYSVGIXaXsWa30JbKUReKMdstMgla0LMTkGP2AGP2AGQGERUF4YboAfob0iobwjpMBUv9ZmxNiq2uUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQFeFSAAAAQHRSTlMA/v37/hP19QoEUvwrp9EwjdNMdrGRz5Ica4j+bHek0ekhYjtdYrWz/7wVPkA/OF/g3N7///kAAAAAAAAAAAAAbK9GKwAAAbBJREFUeNrtlVl3gyAQhTNsIiLumj1p0n1f//9fKyBp2lRTe3pOn7hPOch3mbmDcTTy8vLy8hoqnsV/4sMM4E8OFQQQiUGldq5SzS9zOsQg69wVa4NAKbWcJz+4cJDf+xeZ5gEhFGFMyFOahD30hGqD6nD1hoHjEcJG5PLxtLvTExCUwVd7Hmvc8REujUH09nKJ806HDWIMJp9XxAyYxt355ZYYh1cSYdJ0OhR6O9qnQM9BO+74CDdjaxCZPuruIITZm1P7MJyA48HmZ6CaWOGrvHcMYqnWKTU/mMZZoAMwx6s0ba7INX84O83vx/zH6ySnFmfm8CB1JY3o/hKE4TFetIUbZRN5MBYpqgu1RmhVzsf9FlQU02kh5NdaqSyyNlB3qepk2KsUV0JsitjVtePtpSr5EIMpcg25RFvcjoM8974ct8Bi4Z7exRnb48jSeJUu0hoT3OcQChticeJCDLlUO57gJmlrpwuCewfCK4AZmEIkpVTOgxYnpNx+6pw25ZFhGIvZR3KmeVKfHdacHJsFF+cf0evoVovk9/+HNCkuVLBWZZqPQ/998vLy8voPvQPCBBRT3CpxBQAAAABJRU5ErkJggg==" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <link rel="stylesheet" href="css/portal.css" />
 </head>
 <body>
+  <!-- Halaman Login Terpadu Portal (Gaya Hero StockPack) -->
+  <div id="portal-login-screen" class="fixed inset-0 z-[120] hidden login-hero-bg overflow-y-auto flex items-center justify-center p-5 sm:p-8 lg:p-12" role="dialog" aria-modal="true" aria-labelledby="portalLoginHeroTitle">
+    <!-- Soft Vignette Grid & Ambient Orbs -->
+    <div class="login-grid-overlay fixed inset-0 pointer-events-none"></div>
+    <div class="fixed -top-32 -left-24 w-[420px] h-[420px] rounded-full bg-sky-400/15 blur-[90px] pointer-events-none"></div>
+    <div class="fixed -bottom-32 -right-24 w-[460px] h-[460px] rounded-full bg-cyan-400/15 blur-[100px] pointer-events-none"></div>
+
+    <div class="w-full max-w-[1060px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-12 items-center my-auto relative z-10">
+      <!-- Left Hero Content -->
+      <div class="hidden lg:block lg:col-span-7 text-white space-y-6 text-left login-anim-1">
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-sky-400/10 ring-1 ring-sky-300/30 backdrop-blur-md text-[11px] font-bold tracking-[0.12em] text-sky-200 uppercase shadow-lg shadow-slate-950/20">
+          <span class="w-2 h-2 rounded-full bg-cyan-300 shrink-0 shadow-[0_0_10px_rgba(103,232,249,0.9)] animate-pulse"></span>
+          <span>PT Marindo Jaya Maros</span>
+          <span class="opacity-40">•</span>
+          <span class="normal-case tracking-normal font-semibold text-sky-100">Portal Terpadu</span>
+        </div>
+
+        <div class="space-y-3">
+          <h1 id="portalLoginHeroTitle" class="text-[2.75rem] sm:text-[3.5rem] xl:text-[4rem] font-extrabold leading-[1.02] tracking-tight bg-gradient-to-r from-white via-sky-100 to-cyan-200 bg-clip-text text-transparent drop-shadow-[0_6px_24px_rgba(14,165,233,0.18)]">
+            Marindo Suite
+          </h1>
+          <p class="text-lg sm:text-xl font-bold text-white/95 tracking-tight">
+            StockPack &amp; Invoice System
+          </p>
+        </div>
+
+        <p class="text-sm sm:text-[15px] text-sky-100/75 leading-relaxed max-w-lg mx-auto lg:mx-0">
+          Kelola packingan harian, potong stok keluar otomatis saat invoice dibuat, cetak dokumen F4 presisi, dan pantau sinkronisasi cloud dari satu pintu login.
+        </p>
+
+        <div class="pt-2 max-w-lg mx-auto lg:mx-0 grid grid-cols-3 gap-3 text-left">
+          <div class="login-stat-pill rounded-2xl p-3.5 backdrop-blur-sm">
+            <div class="w-8 h-8 rounded-lg bg-sky-400/15 ring-1 ring-sky-300/25 flex items-center justify-center mb-2.5">
+              <i data-lucide="boxes" class="w-4 h-4 text-cyan-200"></i>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold text-white leading-tight tracking-tight">FIFO</div>
+            <div class="text-[11px] text-sky-200/75 mt-0.5 leading-snug">Stok Keluar Otomatis</div>
+          </div>
+          <div class="login-stat-pill rounded-2xl p-3.5 backdrop-blur-sm">
+            <div class="w-8 h-8 rounded-lg bg-sky-400/15 ring-1 ring-sky-300/25 flex items-center justify-center mb-2.5">
+              <i data-lucide="file-text" class="w-4 h-4 text-cyan-200"></i>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold text-white leading-tight tracking-tight">F4</div>
+            <div class="text-[11px] text-sky-200/75 mt-0.5 leading-snug">Invoice &amp; Rekap Presisi</div>
+          </div>
+          <div class="login-stat-pill rounded-2xl p-3.5 backdrop-blur-sm">
+            <div class="w-8 h-8 rounded-lg bg-sky-400/15 ring-1 ring-sky-300/25 flex items-center justify-center mb-2.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-cyan-200"></i>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold text-white leading-tight tracking-tight">SSO</div>
+            <div class="text-[11px] text-sky-200/75 mt-0.5 leading-snug">Satu Login Terpadu</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Floating White Login Card with Luminous Frame -->
+      <div class="lg:col-span-5 flex justify-center lg:justify-end relative login-anim-2">
+        <div class="hidden lg:block absolute -inset-4 rounded-[36px] bg-sky-400/12 blur-2xl pointer-events-none"></div>
+
+        <div class="login-card-frame p-[1px] rounded-[23px] w-full max-w-[392px] relative z-10">
+          <div class="bg-white rounded-[22px] overflow-hidden">
+            <!-- Sleek multi-stop sky/cyan top bar -->
+            <div class="h-1.5 bg-gradient-to-r from-sky-900 via-sky-500 to-cyan-300"></div>
+
+            <div class="px-6 pt-8 pb-7 sm:px-8 sm:pt-9 sm:pb-8 space-y-5">
+              <!-- Centered Logo Emblem & Title -->
+              <div class="text-center space-y-3">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-sky-600 via-sky-700 to-cyan-600 shadow-lg shadow-sky-900/25 ring-4 ring-sky-50 flex items-center justify-center">
+                  <i data-lucide="layers" class="w-8 h-8 text-white"></i>
+                </div>
+                <div>
+                  <h2 class="text-[1.35rem] font-extrabold text-slate-900 tracking-tight leading-tight">Marindo Portal</h2>
+                  <p class="text-xs font-medium text-slate-500 mt-0.5">Masuk untuk akses StockPack &amp; Invoice</p>
+                </div>
+              </div>
+
+              <!-- Error Box -->
+              <div id="portal-login-error" class="hidden items-start gap-2 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700 font-medium"></div>
+
+              <!-- Login Form -->
+              <form id="portal-login-form" class="space-y-4" autocomplete="on">
+                <div>
+                  <label for="portal-login-user" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Email / Username <span class="text-rose-500">*</span>
+                  </label>
+                  <div class="relative group">
+                    <i data-lucide="mail" class="w-4 h-4 text-slate-400 group-focus-within:text-sky-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors"></i>
+                    <input id="portal-login-user" type="text" required autocomplete="username" placeholder="nama@perusahaan.com atau username" class="w-full rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 outline-none transition" />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="portal-login-pass" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Kata Sandi <span class="text-rose-500">*</span>
+                  </label>
+                  <div class="relative group">
+                    <i data-lucide="lock" class="w-4 h-4 text-slate-400 group-focus-within:text-sky-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors"></i>
+                    <input id="portal-login-pass" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full rounded-xl border border-slate-200 bg-slate-50/80 focus:bg-white pl-10 pr-10 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 outline-none transition" />
+                    <button type="button" id="portal-toggle-pass" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" aria-label="Tampilkan password">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" id="portal-login-submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-700 via-sky-600 to-cyan-600 hover:from-sky-800 hover:via-sky-700 hover:to-cyan-700 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-sky-900/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                  <i data-lucide="log-in" class="w-4 h-4"></i>
+                  <span>Masuk ke Portal</span>
+                </button>
+              </form>
+
+              <div class="pt-1 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
+                <span>StockPack &amp; Invoice otomatis terbuka tanpa login ulang</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="portal-shell">
     <!-- Sidebar Rail Terpadu (vertikal kiri agar layar tidak terpotong di atas) -->
     <aside class="portal-rail shrink-0" aria-label="Navigasi Portal Marindo">

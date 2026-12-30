@@ -136,9 +136,7 @@ const IDLE_LOGOUT_MINUTES = 30;
         const INV_AUTH_SESSION_KEY = 'mjm_invoice_auth_user_v1';
         const INV_CUSTOM_USERS_KEY = 'mjm_invoice_users_v1';
         const INV_SECURITY_CODE = 'Marindo888_';
-        const INV_AUTHORIZED_USERS = [
-            { username: 'ArchGent', password: 'Olahraga98', name: 'ArchGent' }
-        ];
+        const INV_AUTHORIZED_USERS = [];
         let currentInvoiceAuthTab = 'signin';
 
         function getAllInvoiceUsers() {
@@ -184,7 +182,15 @@ const IDLE_LOGOUT_MINUTES = 30;
         };
 
         function getInvoiceAuthenticatedUser() {
-            try { return sessionStorage.getItem(INV_AUTH_SESSION_KEY) || null; } catch (e) { return null; }
+            try {
+                const local = sessionStorage.getItem(INV_AUTH_SESSION_KEY);
+                if (local) return local;
+                if (window.self !== window.top && window.MJMBridge && window.MJMBridge.auth) {
+                    const sso = window.MJMBridge.auth.getSession();
+                    if (sso && sso.user) return sso.user;
+                }
+            } catch (e) {}
+            return null;
         }
 
         function updateAuthGateUI() {
@@ -399,8 +405,28 @@ const IDLE_LOGOUT_MINUTES = 30;
             if (uInput) uInput.value = '';
             if (pInput) pInput.value = '';
             if (errEl) errEl.classList.add('hidden');
+            if (window.self !== window.top && window.MJMBridge && window.MJMBridge.auth) {
+                window.MJMBridge.auth.clearSession();
+                return;
+            }
             updateAuthGateUI();
         };
+
+        // Auto-sync Firebase Auth session from Portal unified login (same-origin, in-memory only)
+        window.addEventListener('message', async function (evt) {
+            if (!evt || evt.origin !== window.location.origin) return;
+            const data = evt.data;
+            if (!data || data.type !== 'MJM_PORTAL_AUTH_SYNC' || !data.invEmail || !data.password) return;
+            const fbAuth = typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth() : null;
+            if (fbAuth && !fbAuth.currentUser) {
+                try {
+                    const cred = await fbAuth.signInWithEmailAndPassword(data.invEmail, data.password);
+                    currentUser = cred.user;
+                    try { sessionStorage.setItem('mjm_invoice_auth_mode_v1', 'firebase'); } catch (e) {}
+                    if (typeof syncInvFromCloudOnce === 'function') syncInvFromCloudOnce();
+                } catch (err) {}
+            }
+        });
 
         window.switchAuthMode = function(mode) {
             currentAuthMode = mode === 'signup' ? 'signup' : 'login';

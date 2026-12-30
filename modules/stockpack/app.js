@@ -599,6 +599,23 @@
               clearStoredLastActivity();
               updateCloudUI();
               stopFirestoreListener();
+              if (!pendingPortalSpAuth && window.self !== window.top) {
+                try {
+                  const pp = window.parent && window.parent.__MJM_PORTAL_AUTH_PAYLOAD__;
+                  if (pp && (pp.email || pp.invEmail) && pp.password) {
+                    pendingPortalSpAuth = { email: pp.email || pp.invEmail, password: pp.password };
+                  }
+                } catch (e) {}
+              }
+              if (pendingPortalSpAuth && !window.__MJM_SP_AUTO_TRIED__) {
+                window.__MJM_SP_AUTO_TRIED__ = true;
+                tryApplyPortalSpAuth(pendingPortalSpAuth);
+              } else if (window.self !== window.top) {
+                try {
+                  const targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+                  window.parent.postMessage({ type: 'MJM_PORTAL_AUTH_REQUEST' }, targetOrigin);
+                } catch (e) {}
+              }
               showLoginGate();
               resolveSplash(true);
             }
@@ -616,6 +633,15 @@
       let gateMode = 'login';
 
       function showLoginGate() {
+        try {
+          if (window.self !== window.top && window.MJMBridge && window.MJMBridge.auth) {
+            const sso = window.MJMBridge.auth.getSession();
+            if (sso && sso.user) {
+              hideLoginGate();
+              return;
+            }
+          }
+        } catch (e) {}
         const gate = document.getElementById('loginGate');
         if (!gate) return;
         const errBox = document.getElementById('gateErrorBox');
@@ -633,6 +659,35 @@
         if (!gate) return;
         gate.classList.add('gate-hidden');
         document.body.classList.remove('login-locked');
+      }
+
+      // Auto-sync Firebase Auth session from Portal unified login (same-origin, in-memory only)
+      let pendingPortalSpAuth = null;
+      async function tryApplyPortalSpAuth(payload) {
+        const data = payload || pendingPortalSpAuth;
+        if (!data || !data.email || !data.password) return;
+        pendingPortalSpAuth = data;
+        if (!fbAuth || fbAuth.currentUser) return;
+        try {
+          await fbAuth.signInWithEmailAndPassword(data.email, data.password);
+          pendingPortalSpAuth = null;
+        } catch (err) {
+          console.warn('[StockPack] Auto-login Firebase dari portal gagal:', (err && err.code) || err);
+        }
+      }
+      window.addEventListener('message', function (evt) {
+        if (!evt || evt.origin !== window.location.origin) return;
+        const data = evt.data;
+        if (!data || data.type !== 'MJM_PORTAL_AUTH_SYNC') return;
+        const email = data.email || data.invEmail || '';
+        if (!email || !data.password) return;
+        tryApplyPortalSpAuth({ email, password: data.password });
+      });
+      // Request auth from portal if running inside iframe
+      if (window.self !== window.top) {
+        try {
+          window.parent.postMessage({ type: 'MJM_PORTAL_AUTH_REQUEST' }, window.location.origin);
+        } catch (e) {}
       }
 
       function setGateTab(mode) {
@@ -6246,6 +6301,10 @@
               stopFirestoreListener();
               fbUser = null;
               updateCloudUI();
+              if (window.self !== window.top && window.MJMBridge && window.MJMBridge.auth) {
+                window.MJMBridge.auth.clearSession();
+                return;
+              }
               showLoginGate();
               showToast('Berhasil keluar dari akun Cloud.');
             } catch (e) {

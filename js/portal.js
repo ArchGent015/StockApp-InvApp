@@ -258,6 +258,263 @@
     });
   }
 
+  const loginScreen = document.getElementById('portal-login-screen');
+  const loginForm = document.getElementById('portal-login-form');
+  const loginUserInput = document.getElementById('portal-login-user');
+  const loginPassInput = document.getElementById('portal-login-pass');
+  const loginErrorBox = document.getElementById('portal-login-error');
+  const loginSubmitBtn = document.getElementById('portal-login-submit');
+  const loginTogglePass = document.getElementById('portal-toggle-pass');
+
+  const PORTAL_FB_STOCKPACK = {
+    apiKey: 'AIzaSyB--g3Zl2wZ3hu2Vgd1Bi0kPEp5LbAQ3wQ',
+    authDomain: 'rekap-stok-b5cb9.firebaseapp.com',
+    projectId: 'rekap-stok-b5cb9',
+    storageBucket: 'rekap-stok-b5cb9.firebasestorage.app',
+    messagingSenderId: '76923706726',
+    appId: '1:76923706726:web:618a195fdfd7dff83f7ca7'
+  };
+  const PORTAL_FB_INVOICE = {
+    apiKey: 'AIzaSyBPrYLh4JaUzQL0WVRfLJw2TFiTi_keGUw',
+    authDomain: 'invoice-marindojayamaros.firebaseapp.com',
+    projectId: 'invoice-marindojayamaros',
+    storageBucket: 'invoice-marindojayamaros.firebasestorage.app',
+    messagingSenderId: '132416481850',
+    appId: '1:132416481850:web:b16e5691c73223f4bca303'
+  };
+
+  function getNamedAuth(name, config) {
+    if (!window.firebase || typeof window.firebase.initializeApp !== 'function') return null;
+    try {
+      const existing = (window.firebase.apps || []).find(function (a) { return a && a.name === name; });
+      const app = existing || window.firebase.initializeApp(config, name);
+      return app.auth ? app.auth() : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function toInvoiceEmail(userOrEmail) {
+    const raw = String(userOrEmail || '').trim().toLowerCase();
+    if (!raw) return '';
+    if (raw.includes('@')) return raw;
+    const slug = raw.replace(/[^a-z0-9._-]/g, '');
+    return slug ? slug + '@inv.marindojayamaros.com' : '';
+  }
+
+  function setPortalLoginError(msg) {
+    if (!loginErrorBox) return;
+    if (!msg) {
+      loginErrorBox.classList.add('hidden');
+      loginErrorBox.classList.remove('flex');
+      loginErrorBox.textContent = '';
+      return;
+    }
+    loginErrorBox.textContent = msg;
+    loginErrorBox.classList.remove('hidden');
+    loginErrorBox.classList.add('flex');
+  }
+
+  function getSavedActiveModule() {
+    let saved = 'stockpack';
+    try {
+      const last = localStorage.getItem(ACTIVE_KEY);
+      if (last && frames[last]) saved = last;
+    } catch (e) {}
+    return saved;
+  }
+
+  function showPortalLogin() {
+    if (!loginScreen) return;
+    loginScreen.classList.remove('hidden');
+    loginScreen.classList.add('flex');
+    if (loginPassInput) loginPassInput.value = '';
+    setPortalLoginError('');
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+    setTimeout(function () {
+      if (loginUserInput) loginUserInput.focus();
+    }, 60);
+  }
+
+  function unlockPortal() {
+    if (loginScreen) {
+      loginScreen.classList.add('hidden');
+      loginScreen.classList.remove('flex');
+    }
+    switchModule(getSavedActiveModule(), false);
+  }
+
+  if (loginTogglePass && loginPassInput) {
+    loginTogglePass.addEventListener('click', function () {
+      const show = loginPassInput.type === 'password';
+      loginPassInput.type = show ? 'text' : 'password';
+      loginTogglePass.innerHTML = show
+        ? '<i data-lucide="eye-off" class="w-4 h-4"></i>'
+        : '<i data-lucide="eye" class="w-4 h-4"></i>';
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const userVal = (loginUserInput && loginUserInput.value || '').trim();
+      const passVal = (loginPassInput && loginPassInput.value) || '';
+      if (!userVal || !passVal) {
+        setPortalLoginError('Mohon isi Email/Username dan Password.');
+        return;
+      }
+      setPortalLoginError('');
+      if (loginSubmitBtn) {
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.innerHTML = '<span>Memeriksa akun...</span>';
+      }
+
+      let displayName = '';
+      let authenticated = false;
+      let lastErrCode = '';
+      const invEmail = toInvoiceEmail(userVal);
+
+      try {
+        const spAuth = getNamedAuth('portal-stockpack', PORTAL_FB_STOCKPACK);
+        const invAuth = getNamedAuth('portal-invoice', PORTAL_FB_INVOICE);
+
+        const attempts = [];
+        if (spAuth && userVal.includes('@')) {
+          attempts.push(
+            spAuth.signInWithEmailAndPassword(userVal, passVal)
+              .then(function (cred) { return { ok: true, src: 'stockpack', cred: cred }; })
+              .catch(function (err) { return { ok: false, src: 'stockpack', code: (err && err.code) || '' }; })
+          );
+        }
+        if (invAuth && invEmail) {
+          attempts.push(
+            invAuth.signInWithEmailAndPassword(invEmail, passVal)
+              .then(function (cred) { return { ok: true, src: 'invoice', cred: cred }; })
+              .catch(function (err) { return { ok: false, src: 'invoice', code: (err && err.code) || '' }; })
+          );
+        }
+
+        const results = await Promise.all(attempts);
+        for (let i = 0; i < results.length; i++) {
+          const r = results[i];
+          if (r && r.ok) {
+            authenticated = true;
+            if (!displayName) {
+              displayName = (r.cred && r.cred.user && (r.cred.user.displayName || r.cred.user.email)) || userVal;
+            }
+          } else if (r && r.code && !lastErrCode) {
+            lastErrCode = r.code;
+          }
+        }
+
+        if (!authenticated) {
+          if (lastErrCode === 'auth/too-many-requests') {
+            setPortalLoginError('Terlalu banyak percobaan gagal. Coba lagi beberapa saat.');
+          } else if (lastErrCode === 'auth/invalid-email') {
+            setPortalLoginError('Format email tidak valid. Gunakan email akun Firebase yang terdaftar.');
+          } else {
+            setPortalLoginError('Email/Username atau kata sandi salah. Pastikan akun terdaftar di Firebase.');
+          }
+          return;
+        }
+
+        // Keep auth payload strictly in memory for current page session to sync both iframes
+        const resolvedEmail = userVal.includes('@') ? userVal : invEmail;
+        window.__MJM_PORTAL_AUTH_PAYLOAD__ = {
+          email: resolvedEmail,
+          invEmail: invEmail,
+          password: passVal,
+          label: displayName
+        };
+
+        if (window.MJMBridge) {
+          window.MJMBridge.auth.setSession(displayName, 'portal');
+        }
+        refreshSsoUI();
+        refreshHubUI();
+        unlockPortal();
+
+        // Broadcast to any already-loaded iframe immediately
+        Object.keys(frames).forEach(function (k) {
+          const el = frames[k];
+          if (el && el.contentWindow && window.__MJM_PORTAL_AUTH_PAYLOAD__) {
+            try {
+              el.contentWindow.postMessage(
+                Object.assign({ type: 'MJM_PORTAL_AUTH_SYNC' }, window.__MJM_PORTAL_AUTH_PAYLOAD__),
+                window.location.origin
+              );
+            } catch (e) {}
+          }
+        });
+
+        const spResult = results.find(function (r) { return r && r.src === 'stockpack'; });
+        const invResult = results.find(function (r) { return r && r.src === 'invoice'; });
+        if (!spResult || !spResult.ok) {
+          const spErr = spResult && spResult.code ? spResult.code.replace('auth/', '') : 'tidak dicoba';
+          showToast('Invoice Cloud aktif · StockPack belum terhubung (' + spErr + ').');
+        } else if (!invResult || !invResult.ok) {
+          const invErr = invResult && invResult.code ? invResult.code.replace('auth/', '') : 'tidak dicoba';
+          showToast('StockPack Cloud aktif · Invoice belum terhubung (' + invErr + ').');
+        } else {
+          showToast('Selamat datang, ' + displayName + '! StockPack & Invoice Cloud aktif.');
+        }
+      } finally {
+        if (loginSubmitBtn) {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Portal</span>';
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        }
+      }
+    });
+  }
+
+  // Forward in-memory portal auth whenever an iframe finishes loading OR requests it
+  function sendPortalAuthToFrame(targetWin) {
+    if (!window.__MJM_PORTAL_AUTH_PAYLOAD__ || !targetWin) return;
+    try {
+      const targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+      targetWin.postMessage(
+        Object.assign({ type: 'MJM_PORTAL_AUTH_SYNC' }, window.__MJM_PORTAL_AUTH_PAYLOAD__),
+        targetOrigin
+      );
+    } catch (e) {}
+  }
+  Object.keys(frames).forEach(function (k) {
+    const el = frames[k];
+    if (!el) return;
+    el.addEventListener('load', function () {
+      if (el.contentWindow) sendPortalAuthToFrame(el.contentWindow);
+    });
+  });
+  window.addEventListener('message', function (evt) {
+    if (!evt) return;
+    if (window.location.origin && window.location.origin !== 'null' && evt.origin !== window.location.origin) return;
+    if (evt.data && evt.data.type === 'MJM_PORTAL_AUTH_REQUEST' && evt.source) {
+      sendPortalAuthToFrame(evt.source);
+    }
+  });
+
+  if (window.MJMBridge) {
+    window.MJMBridge.on(function (msg) {
+      if (!msg || !msg.type) return;
+      if (msg.type === 'SSO_LOGOUT') {
+        window.__MJM_PORTAL_AUTH_PAYLOAD__ = null;
+        const spAuth = getNamedAuth('portal-stockpack', PORTAL_FB_STOCKPACK);
+        const invAuth = getNamedAuth('portal-invoice', PORTAL_FB_INVOICE);
+        if (spAuth) spAuth.signOut().catch(function () {});
+        if (invAuth) invAuth.signOut().catch(function () {});
+        showPortalLogin();
+      }
+    });
+  }
+
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
   }
@@ -265,10 +522,10 @@
   refreshSsoUI();
   refreshHubUI();
 
-  let saved = 'stockpack';
-  try {
-    const last = localStorage.getItem(ACTIVE_KEY);
-    if (last && frames[last]) saved = last;
-  } catch (e) {}
-  switchModule(saved, false);
+  const existingSession = window.MJMBridge && window.MJMBridge.auth ? window.MJMBridge.auth.getSession() : null;
+  if (existingSession && existingSession.user) {
+    unlockPortal();
+  } else {
+    showPortalLogin();
+  }
 })();
