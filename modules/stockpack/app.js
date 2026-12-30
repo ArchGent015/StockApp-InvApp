@@ -349,11 +349,18 @@
         return fbDb.collection('stockpack_workspaces').doc(safeWs);
       }
 
+      let lastCloudStateJson = '';
       async function pushStateToCloud(showSuccessToast = false) {
         if (!fbUser || !fbDb) return;
         const docRef = getWorkspaceDocRef();
         if (!docRef) return;
         try {
+          lastCloudStateJson = JSON.stringify({
+            owners: state.owners || [],
+            products: state.products || [],
+            packings: state.packings || [],
+            outbounds: state.outbounds || []
+          });
           updateCloudUI('Menyinkronkan...');
           await docRef.set({
             products: state.products || [],
@@ -363,7 +370,7 @@
             updatedAt: new Date().toISOString(),
             updatedBy: fbUser.email || fbUser.uid || 'user'
           });
-          updateCloudUI(`Cloud: ${fbWorkspaceId}`);
+          updateCloudUI('Cloud Sync');
           if (showSuccessToast) showToast('Data berhasil diunggah ke Firebase Cloud.');
         } catch (err) {
           console.error('Firestore push error:', err);
@@ -420,12 +427,23 @@
           }
           const normalized = normalizeLoadedState(snap.data());
           if (normalized) {
+            const incomingJson = JSON.stringify({
+              owners: normalized.owners || [],
+              products: normalized.products || [],
+              packings: normalized.packings || [],
+              outbounds: normalized.outbounds || []
+            });
+            if (incomingJson === lastCloudStateJson) {
+              updateCloudUI('Cloud Sync');
+              return;
+            }
+            lastCloudStateJson = incomingJson;
             fbApplyingRemote = true;
             state = normalized;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
             fbApplyingRemote = false;
-            updateCloudUI(`Cloud: ${fbWorkspaceId}`);
+            updateCloudUI('Cloud Sync');
           }
         }, err => {
           console.error('Firestore snapshot error:', err);
@@ -808,7 +826,7 @@
         }
         if (fbUser && fbDb && !fbApplyingRemote) {
           clearTimeout(fbPushTimer);
-          fbPushTimer = setTimeout(() => pushStateToCloud(false), 600);
+          fbPushTimer = setTimeout(() => pushStateToCloud(false), 1500);
         }
       }
 
