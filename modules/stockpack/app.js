@@ -4124,6 +4124,7 @@
 
           const paper = document.getElementById('printPreviewPaper');
           if (paper) {
+            paper.classList.toggle('preview-landscape', isLandscape);
             paper.classList.toggle('max-w-[330mm]', isLandscape);
             paper.classList.toggle('max-w-[215mm]', !isLandscape);
             paper.classList.toggle('min-h-[180mm]', isLandscape);
@@ -4137,6 +4138,36 @@
             lbl.className = isLandscape
               ? 'text-[11px] text-cyan-300 font-medium'
               : 'text-[11px] text-slate-400';
+          }
+          requestAnimationFrame(() => updatePreviewPageGuides(isLandscape));
+        }
+
+        function updatePreviewPageGuides(isLandscape) {
+          const paper = document.getElementById('printPreviewPaper');
+          if (!paper) return;
+          paper.querySelectorAll('.preview-page-divider').forEach(el => el.remove());
+
+          // Measure exact F4 printable height (minus 8mm top + 8mm bottom margin) in screen px
+          const ruler = document.createElement('div');
+          ruler.style.cssText = `position:fixed;top:-9999px;left:0;width:1px;height:${isLandscape ? '199mm' : '314mm'};visibility:hidden;pointer-events:none;`;
+          document.body.appendChild(ruler);
+          const pageInnerPx = ruler.getBoundingClientRect().height || (isLandscape ? 752 : 1187);
+          const padRuler = document.createElement('div');
+          padRuler.style.cssText = 'position:fixed;top:-9999px;left:0;width:1px;height:8mm;visibility:hidden;pointer-events:none;';
+          document.body.appendChild(padRuler);
+          const padTopPx = padRuler.getBoundingClientRect().height || 30;
+          ruler.remove();
+          padRuler.remove();
+
+          const contentHeight = Math.max(0, paper.scrollHeight - padTopPx * 2);
+          const pageCount = Math.max(1, Math.ceil((contentHeight - 6) / pageInnerPx));
+
+          // Preview remains continuous (no overlay dividers); print splits cleanly across sheets.
+          const lbl = document.getElementById('previewPaperSizeLabel');
+          if (lbl && !lbl.textContent.includes('lembar')) {
+            lbl.textContent = `${lbl.textContent} • ${pageCount} lembar`;
+          } else if (lbl) {
+            lbl.textContent = lbl.textContent.replace(/\s*•\s*\d+\s*lembar$/, ` • ${pageCount} lembar`);
           }
         }
 
@@ -5023,49 +5054,64 @@
                             <th class="text-center">Total KG</th>
                           </tr>
                         </thead>
-                        <tbody>
-                          ${(() => {
-                            const getCk = (r) => {
-                              const c = String(r.code || '').trim().toUpperCase();
-                              return (c && c !== '-') ? c : '';
-                            };
-                            const codeCounts = {};
-                            rows.forEach(r => {
-                              const ck = getCk(r);
-                              if (ck) codeCounts[ck] = (codeCounts[ck] || 0) + 1;
-                            });
-                            const showCodeSubtotals = Object.values(codeCounts).some(n => n > 1);
-                            let grpMc = 0, grpKg = 0;
-                            return rows.map((r, idx) => {
+                        ${(() => {
+                          const getCk = (r) => {
+                            const c = String(r.code || '').trim().toUpperCase();
+                            return (c && c !== '-') ? c : '';
+                          };
+                          const codeCounts = {};
+                          rows.forEach(r => {
+                            const ck = getCk(r);
+                            if (ck) codeCounts[ck] = (codeCounts[ck] || 0) + 1;
+                          });
+                          const showCodeSubtotals = Object.values(codeCounts).some(n => n > 1);
+                          let grpItems = [];
+                          let groupNo = 0;
+                          const tbodies = [];
+                          const flushGroup = (ck) => {
+                            if (grpItems.length === 0) return;
+                            groupNo += 1;
+                            const span = grpItems.length;
+                            const grpMc = grpItems.reduce((s, it) => s + it.totalMc, 0);
+                            const grpKg = Math.round(grpItems.reduce((s, it) => s + it.totalKg, 0) * 100) / 100;
+                            const uniqueNames = new Set(grpItems.map(it => String(it.product || '').trim().toUpperCase()));
+                            const mergeName = uniqueNames.size === 1;
+                            const codeLabel = grpItems[0].code && grpItems[0].code !== '-' ? grpItems[0].code : '-';
+                            const rowsHtml = grpItems.map((r, i) => {
                               const isKgOnly = r.totalMc <= 0 && r.totalKg > 0.001;
-                              const ck = getCk(r);
-                              const nextCk = idx + 1 < rows.length ? getCk(rows[idx + 1]) : null;
-                              grpMc += r.totalMc;
-                              grpKg = Math.round((grpKg + r.totalKg) * 100) / 100;
-                              const rowHtml = `
-                            <tr>
-                              <td class="text-center tabular-nums text-slate-600">${idx + 1}</td>
-                              <td class="text-center whitespace-nowrap font-semibold text-sky-700">${esc(r.code && r.code !== '-' ? r.code : '-')}</td>
-                              <td class="font-semibold text-slate-900">${esc(r.product)}</td>
+                              const mergedCols = i === 0 ? `
+                              <td rowspan="${span}" class="text-center tabular-nums font-semibold text-slate-600 align-middle">${groupNo}</td>
+                              <td rowspan="${span}" class="text-center whitespace-nowrap font-semibold text-sky-700 align-middle">${esc(codeLabel)}</td>` : '';
+                              const nameCol = mergeName
+                                ? (i === 0 ? `<td rowspan="${span}" class="font-semibold text-slate-900 align-middle">${esc(r.product)}</td>` : '')
+                                : `<td class="font-semibold text-slate-900">${esc(r.product)}</td>`;
+                              return `
+                            <tr>${mergedCols}
+                              ${nameCol}
                               <td class="text-center whitespace-nowrap">${esc(r.size)}</td>
                               <td class="text-right tabular-nums font-semibold text-slate-900">${r.totalMc > 0 ? fmtInt(r.totalMc) : '-'}</td>
                               <td class="text-right tabular-nums font-bold ${isKgOnly ? 'text-amber-800' : 'text-slate-900'}">${fmtKg(r.totalKg)}</td>
                             </tr>`;
-                              if (nextCk !== ck) {
-                                const subHtml = (showCodeSubtotals && ck) ? `
+                            }).join('');
+                            const subHtml = (showCodeSubtotals && ck) ? `
                             <tr class="code-subtotal-row">
                               <td colspan="4" class="text-right font-extrabold">TOTAL ${esc(ck)}</td>
                               <td class="text-right tabular-nums font-extrabold">${grpMc > 0 ? fmtInt(grpMc) : '-'}</td>
                               <td class="text-right tabular-nums font-extrabold">${fmtKg(grpKg)}</td>
                             </tr>` : '';
-                                grpMc = 0;
-                                grpKg = 0;
-                                return rowHtml + subHtml;
-                              }
-                              return rowHtml;
-                            }).join('');
-                          })()}
-                        </tbody>
+                            tbodies.push(`<tbody class="code-group-tbody">${rowsHtml}${subHtml}</tbody>`);
+                            grpItems = [];
+                          };
+                          rows.forEach((r, idx) => {
+                            const ck = getCk(r);
+                            const nextCk = idx + 1 < rows.length ? getCk(rows[idx + 1]) : null;
+                            grpItems.push(r);
+                            if (nextCk !== ck || !ck) {
+                              flushGroup(ck);
+                            }
+                          });
+                          return tbodies.join('');
+                        })()}
                         <tfoot>
                           <tr>
                             <td colspan="4" class="text-right">TOTAL (${esc(o.name)})</td>

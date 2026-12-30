@@ -391,7 +391,7 @@
     #printPreviewPaper tbody tr.code-subtotal-row > td { background: #e0f2fe !important; background-color: #e0f2fe !important; color: #0c4a6e !important; border-top: 1px solid #7dd3fc !important; border-bottom: 1.5px solid #0284c7 !important; font-weight: 800 !important; padding: 5px 8px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     #printPreviewPaper tfoot td { background: #f1f5f9 !important; color: #0f172a !important; border-top: 1.5px solid #64748b; font-weight: 700; padding: 6px 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .print-owner-banner { background: #0c4a6e !important; color: #ffffff !important; border-bottom: 1px solid #0c4a6e; padding: 6px 12px; font-weight: 800; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .print-section-block { break-inside: avoid; page-break-inside: avoid; margin-bottom: 16px; border: 1px solid #94a3b8; border-radius: 10px; overflow: hidden; }
+    .print-section-block { margin-bottom: 16px; border: 1px solid #94a3b8; border-radius: 10px; overflow: hidden; }
 
     /* Print F4 / Folio formatting */
     @page {
@@ -428,6 +428,11 @@
         height: auto !important;
         max-height: none !important;
       }
+      body.print-from-preview #printPreviewPaper,
+      body.print-from-preview #printPreviewPaper * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body.print-from-preview #printPreviewPaper {
         box-shadow: none !important;
         border: none !important;
@@ -442,10 +447,93 @@
       body.print-from-preview #printPreviewPaper .overflow-x-auto {
         overflow: visible !important;
       }
+      .print-section-block {
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+        overflow: visible !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      .print-section-block + .print-section-block {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
+      #printPreviewPaper tfoot {
+        display: table-row-group !important;
+      }
+      .print-section-block table {
+        border: none !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+      }
+      .print-section-block table tr > th:first-child,
+      .print-section-block table tr > td:first-child {
+        border-left: 1px solid #94a3b8 !important;
+      }
+      .print-section-block table tbody.code-group-tbody tr:not(:first-child):not(.code-subtotal-row) > td:first-child {
+        border-left: none !important;
+      }
+      .print-section-block table tr > th:last-child,
+      .print-section-block table tr > td:last-child {
+        border-right: 1px solid #94a3b8 !important;
+      }
+      .print-section-block table thead tr:first-child > th {
+        border-top: 1px solid #94a3b8 !important;
+      }
+      .print-section-block table tfoot tr:last-child > td,
+      .print-section-block table:not(:has(tfoot)) tbody tr:last-child > td {
+        border-bottom: 1px solid #94a3b8 !important;
+      }
+      .print-section-block table tfoot tr:last-child > td:first-child,
+      .print-section-block table:not(:has(tfoot)) tbody tr:last-child > td:first-child {
+        border-bottom-left-radius: 7px !important;
+      }
+      .print-section-block table tfoot tr:last-child > td:last-child,
+      .print-section-block table:not(:has(tfoot)) tbody tr:last-child > td:last-child {
+        border-bottom-right-radius: 7px !important;
+      }
+      .print-owner-banner {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+        border: 1px solid #0c4a6e !important;
+        border-bottom: none !important;
+        border-radius: 8px 8px 0 0 !important;
+      }
+      #printPreviewPaper thead {
+        display: table-header-group !important;
+      }
+      #printPreviewPaper tbody.code-group-tbody {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      #printPreviewPaper tr,
+      #printPreviewPaper tbody tr,
+      #printPreviewPaper tfoot tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
       .rekap-subtotal-row td { background: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .rekap-group-header td { background: #e0f2fe !important; color: #0c4a6e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
     .print-only { display: none; }
+
+    /* Keep preview paper crisp and exact F4 width without overlapping page dividers */
+    @media screen and (min-width: 768px) {
+      #printPreviewPaper {
+        position: relative !important;
+        padding: 8mm 10mm !important;
+        border-radius: 8px !important;
+        width: 215mm !important;
+        max-width: 215mm !important;
+        min-height: 330mm !important;
+      }
+      #printPreviewPaper.preview-landscape {
+        width: 330mm !important;
+        max-width: 330mm !important;
+        min-height: 215mm !important;
+      }
+    }
 
     /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
