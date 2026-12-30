@@ -636,7 +636,7 @@
             }
             const showNet = document.getElementById('toggle-mcnet') ? document.getElementById('toggle-mcnet').checked : true;
             const manualVal = Number(variant.manualNetWeight) || 0;
-            if ((!showNet || variant.unit === 'Kg' || variant.unit === 'Ton' || variant.unit === 'Ekor') && variant.manualNetWeightEdited && manualVal > 0) {
+            if (variant.manualNetWeightEdited && manualVal > 0) {
                 return manualVal;
             }
             if (variant.unit === 'Ekor' || variant.unit === 'Kg') {
@@ -2471,7 +2471,7 @@
                             }
                         </td>
                         <td id="row-netweight-${pIdx}-${vIdx}" style="${netWeightDisplayStyle}" class="col-netweight py-1 px-2 text-center font-medium text-slate-700 border border-slate-300 align-middle whitespace-nowrap">
-                            ${(!showNet || variant.unit === 'Kg' || variant.unit === 'Ton' || variant.unit === 'Ekor')
+                            ${(!showNet || variant.manualNetWeightEdited || variant.unit === 'Kg' || variant.unit === 'Ton' || variant.unit === 'Ekor')
                                 ? `<div class="no-print inline-flex items-center justify-center gap-1">
                                        <input type="number" value="${displayManualNetWeight}" placeholder="0" min="0" step="any" oninput="resizeTableInput(this, 5); updateVariant(${pIdx}, ${vIdx}, 'manualNetWeight', this.value)" style="width: ${manualNwLen}ch;" class="table-field-input min-w-[5ch] max-w-[14ch] px-1.5 py-1 text-center font-medium text-slate-800 placeholder:text-slate-300">
                                        <span class="text-slate-600">${variant.unit === 'Ekor' ? 'Ekor' : 'Kg'}</span>
@@ -3542,20 +3542,30 @@
 
             const unit = prod.unit || 'Box';
             const isWeightOrPieceUnit = (unit === 'Kg' || unit === 'Ton' || unit === 'Ekor');
+            const prodNet = Number(prod.mcNet || prod.stdKg || 0);
             const avail = getAvailableStockForCatalogProduct(prod);
             let autoQty = 1;
+            let autoManualNet = 0;
+            let autoManualNetEdited = false;
             let autoStockInfo = '';
 
             if (avail) {
-                if (isWeightOrPieceUnit && avail.remKg > 0) {
-                    autoQty = avail.remKg;
-                    autoStockInfo = `${autoQty} ${unit} sesuai stok`;
-                } else if (!isWeightOrPieceUnit && avail.remMc > 0) {
+                // qty mengikuti jumlah kemasan (remMc); jika kosong tapi ada berat (remKg), qty = 0 (tampil "-")
+                if (avail.remMc > 0) {
                     autoQty = avail.remMc;
-                    autoStockInfo = `${autoQty} ${unit} sesuai stok`;
                 } else if (avail.remKg > 0) {
-                    autoQty = avail.remKg;
-                    autoStockInfo = `${autoQty} kg sesuai stok`;
+                    autoQty = 0;
+                }
+                if (avail.remKg > 0) {
+                    autoManualNet = avail.remKg;
+                    autoManualNetEdited = true;
+                }
+                if (avail.remMc > 0 && avail.remKg > 0) {
+                    autoStockInfo = `${autoQty} ${unit} / ${autoManualNet} kg sesuai stok`;
+                } else if (avail.remKg > 0) {
+                    autoStockInfo = `- / ${autoManualNet} kg sesuai stok`;
+                } else if (avail.remMc > 0) {
+                    autoStockInfo = `${autoQty} ${unit} sesuai stok`;
                 }
             }
 
@@ -3564,7 +3574,9 @@
                 spec: prod.spec || '',
                 qty: autoQty,
                 unit: unit,
-                mcNet: isWeightOrPieceUnit ? 1 : (Number(prod.mcNet) || 10),
+                mcNet: isWeightOrPieceUnit ? 1 : (prodNet > 0 ? prodNet : 0),
+                manualNetWeight: autoManualNet,
+                manualNetWeightEdited: autoManualNetEdited,
                 grossWeight: 0,
                 price: Number(prod.price) || 0
             };
