@@ -269,12 +269,12 @@
         const pill = document.getElementById('cloudStatusPill');
         if (fbUser && hasCfg) {
           if (pill) {
-            pill.className = 'w-full h-9 rounded-xl bg-emerald-400/15 border border-emerald-300/35 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-white backdrop-blur-sm transition';
+            pill.className = 'w-full h-9 rounded-xl bg-emerald-400/15 border border-emerald-300/35 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-white transition';
             pill.title = `${fbUser.email || 'Akun Cloud'} · Workspace: ${fbWorkspaceId}`;
           }
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.9)] animate-pulse';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
           label.textContent = statusOverride || 'Cloud Sync';
-          if (gateDot) gateDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.8)]';
+          if (gateDot) gateDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
           if (gateLabel) gateLabel.textContent = statusOverride || 'Cloud Sync';
           emailEl.textContent = fbUser.email || 'Akun Cloud';
           emailEl.classList.add('hidden');
@@ -283,7 +283,7 @@
           if (syncRow) syncRow.classList.remove('hidden');
         } else if (hasCfg) {
           if (pill) {
-            pill.className = 'w-full h-9 rounded-xl bg-amber-400/15 border border-amber-300/30 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-amber-50 backdrop-blur-sm transition';
+            pill.className = 'w-full h-9 rounded-xl bg-amber-400/15 border border-amber-300/30 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-amber-50 transition';
             pill.title = 'Firebase siap digunakan — silakan login';
           }
           dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0';
@@ -297,7 +297,7 @@
           if (syncRow) syncRow.classList.add('hidden');
         } else {
           if (pill) {
-            pill.className = 'w-full h-9 rounded-xl bg-slate-950/25 border border-white/15 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-sky-100 backdrop-blur-sm transition';
+            pill.className = 'w-full h-9 rounded-xl bg-slate-950/25 border border-white/15 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-sky-100 transition';
             pill.title = 'Mode Lokal';
           }
           dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0';
@@ -2754,16 +2754,14 @@
 
       // ---------- Master Render ----------
       function renderAll() {
-        populateOwnerSelects();
-        renderDashboard();
-        renderPackingTable();
-        renderKeluarTable();
-        renderRekap();
-        renderPemilik();
-        renderMasterData();
+        const totals = getTotals();
+        const stKg = document.getElementById('sidebarTotalKg');
+        const stMc = document.getElementById('sidebarTotalKarton');
+        if (stKg) stKg.textContent = `${fmtKg(totals.remKg)} kg`;
+        if (stMc) stMc.textContent = `${fmtInt(totals.remMc)} kemasan`;
+        const currentTab = activeTab || 'dashboard';
+        renderActiveTabOnly(currentTab, document.getElementById('tab-' + currentTab));
         updateArchiveBadge();
-        updateAllOutRowStockHints();
-        scheduleLucideIcons();
       }
 
       // ---------- Auto Lot Code ----------
