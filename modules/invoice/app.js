@@ -621,7 +621,9 @@
 
         function formatWeightNumber(num) {
             const val = Number(num) || 0;
-            return (Math.round(val * 10) / 10).toLocaleString('id-ID', {
+            const rounded = Math.round(val * 10) / 10;
+            const clean = (Object.is(rounded, -0) || Math.abs(rounded) < 0.05) ? 0 : rounded;
+            return clean.toLocaleString('id-ID', {
                 useGrouping: true,
                 minimumFractionDigits: 0,
                 maximumFractionDigits: 1
@@ -3462,7 +3464,7 @@
                 const finalStock = spInfo
                     ? ((isKgUnit || (spInfo.stock === 0 && spInfo.kg > 0)) ? spInfo.kg : spInfo.stock)
                     : (p.stock != null ? Number(p.stock) : 0);
-                const stockLabel = ` [Stok: ${finalStock} ${finalUnit}]`;
+                const stockLabel = ` [Stok: ${formatWeightNumber(finalStock)} ${finalUnit}]`;
 
                 opt.textContent = `${p.name}${specLabel}${priceLabel}${stockLabel}`;
                 select.appendChild(opt);
@@ -3796,7 +3798,7 @@
                             ${priceLabel ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(priceLabel)}</p>` : ''}
                         </div>
                     </div>
-                    <span class="shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${finalStock > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' : 'bg-slate-100 text-slate-500 border border-slate-200'}">Stok: ${finalStock} ${escapeHtml(finalUnit)}</span>
+                    <span class="shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${finalStock > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' : 'bg-slate-100 text-slate-500 border border-slate-200'}">Stok: ${formatWeightNumber(finalStock)} ${escapeHtml(finalUnit)}</span>
                 </button>`;
             }).join('');
         }

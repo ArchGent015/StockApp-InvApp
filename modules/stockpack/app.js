@@ -56,7 +56,8 @@
       const numFmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
       function fmtKg(val) {
         const n = Number(val) || 0;
-        return numFmt.format(Math.round(n * 10) / 10);
+        const rounded = Math.round(n * 10) / 10;
+        return numFmt.format((Object.is(rounded, -0) || Math.abs(rounded) < 0.05) ? 0 : rounded);
       }
       function fmtInt(val) {
         return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(val) || 0);
