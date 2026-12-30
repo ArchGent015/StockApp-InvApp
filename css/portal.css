@@ -54,6 +54,7 @@ html, body {
   flex: 1;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
   background: #f1f5f9;
 }
 
@@ -64,24 +65,38 @@ html, body {
   height: 100%;
   border: 0;
   background: #f1f5f9;
-  display: none;
   opacity: 0;
-  transform: translateY(8px);
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(0, 6px, 0) scale(0.997);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.24s;
 }
 
 .module-frame.active {
-  display: block;
-  animation: mjmModuleEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
-@keyframes mjmModuleEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.996);
+@media (prefers-reduced-motion: reduce) {
+  .module-frame,
+  .module-frame.active {
+    transform: none;
+    transition: opacity 0.12s ease, visibility 0s linear 0.12s;
   }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+  .module-frame.active {
+    transition: opacity 0.12s ease, visibility 0s linear 0s;
   }
 }
 

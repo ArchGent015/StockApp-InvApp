@@ -32,6 +32,28 @@
     }, 3200);
   }
 
+  let preloadTimer = null;
+
+  function schedulePreloadInactive(activeName) {
+    if (preloadTimer) clearTimeout(preloadTimer);
+    const loadRest = function () {
+      Object.keys(frames).forEach(function (key) {
+        if (key === activeName) return;
+        const el = frames[key];
+        if (el && !el.getAttribute('src') && el.dataset.src) {
+          el.setAttribute('src', el.dataset.src);
+        }
+      });
+    };
+    preloadTimer = setTimeout(function () {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(loadRest, { timeout: 1500 });
+      } else {
+        loadRest();
+      }
+    }, 500);
+  }
+
   function switchModule(name, remember) {
     if (!frames[name]) name = 'stockpack';
 
@@ -42,10 +64,11 @@
     Object.keys(frames).forEach(function (key) {
       const el = frames[key];
       if (!el) return;
-      el.classList.toggle('active', key === name);
-      if (key === name && !el.getAttribute('src') && el.dataset.src) {
+      const isTarget = key === name;
+      if (isTarget && !el.getAttribute('src') && el.dataset.src) {
         el.setAttribute('src', el.dataset.src);
       }
+      el.classList.toggle('active', isTarget);
     });
 
     if (remember !== false) {
@@ -347,7 +370,9 @@
       loginScreen.classList.add('hidden');
       loginScreen.classList.remove('flex');
     }
-    switchModule(getSavedActiveModule(), false);
+    const activeMod = getSavedActiveModule();
+    switchModule(activeMod, false);
+    schedulePreloadInactive(activeMod);
   }
 
   if (loginTogglePass && loginPassInput) {
