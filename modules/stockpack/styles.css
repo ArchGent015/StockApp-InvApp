@@ -1447,3 +1447,29 @@ select.sp-native-select-hidden {
     bottom: calc(3.6rem + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* === GUARD CETAK AKHIR: Sembunyikan navigasi bawah & reset padding mobile/iPad === */
+@media print {
+  nav[aria-label="Navigasi bawah"],
+  #sidebar,
+  #mainContent > header,
+  #toastContainer,
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #mainContent {
+    margin: 0 !important;
+    padding: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: inherit !important;
+  }
+}

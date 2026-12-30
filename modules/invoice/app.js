@@ -6397,12 +6397,19 @@
             const host = document.getElementById('pp-scale-host');
             const lbl = document.getElementById('pp-zoom-label');
             if (host) {
-                host.style.transform = `scale(${ppCurrentZoom})`;
-                // Adjust bottom margin so scrollable container fits scaled height cleanly
-                const naturalH = host.scrollHeight || 0;
-                host.style.marginBottom = ppCurrentZoom < 1
-                    ? `${-(naturalH * (1 - ppCurrentZoom)) + 32}px`
-                    : `${(naturalH * (ppCurrentZoom - 1)) + 32}px`;
+                const useNativeZoom = (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('zoom', '0.8'));
+                if (useNativeZoom) {
+                    host.style.transform = 'none';
+                    host.style.zoom = String(ppCurrentZoom);
+                    host.style.marginBottom = '32px';
+                } else {
+                    host.style.zoom = '';
+                    host.style.transform = `scale(${ppCurrentZoom})`;
+                    const naturalH = host.scrollHeight || 0;
+                    host.style.marginBottom = ppCurrentZoom < 1
+                        ? `${-(naturalH * (1 - ppCurrentZoom)) + 32}px`
+                        : `${(naturalH * (ppCurrentZoom - 1)) + 32}px`;
+                }
             }
             if (lbl) lbl.textContent = `${Math.round(ppCurrentZoom * 100)}%`;
         }

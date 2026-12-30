@@ -1908,7 +1908,9 @@
             align-items: center;
             gap: 24px;
             transform-origin: top center;
-            transition: transform 0.16s ease;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
         }
         .pp-sheet {
             width: 215mm !important;
@@ -1921,6 +1923,68 @@
             position: relative !important;
             overflow: visible !important;
             color: #0f172a;
+        }
+        /* Lindungi lembar pratinjau agar selalu tajam & layout F4 asli di iPad/iPhone */
+        .pp-sheet #company-header-section {
+            flex-direction: row !important;
+            align-items: flex-start !important;
+            justify-content: space-between !important;
+        }
+        .pp-sheet #company-header-left {
+            width: 60% !important;
+            align-items: flex-start !important;
+        }
+        .pp-sheet #company-header-right {
+            width: 40% !important;
+            align-items: flex-end !important;
+            text-align: right !important;
+        }
+        .pp-sheet #doc-title-badge {
+            width: auto !important;
+            display: inline-block !important;
+            text-align: right !important;
+        }
+        .pp-sheet #company-header-right table {
+            width: auto !important;
+            border-spacing: 0 !important;
+        }
+        .pp-sheet #company-header-right table td:first-child {
+            width: auto !important;
+            text-align: right !important;
+        }
+        .pp-sheet #inv-number,
+        .pp-sheet #inv-date-display,
+        .pp-sheet #inv-due-date-display,
+        .pp-sheet #inv-po {
+            width: auto !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            text-align: right !important;
+        }
+        .pp-sheet #invoice-items-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+        }
+        .pp-sheet #invoice-items-table th,
+        .pp-sheet #invoice-items-table td {
+            min-width: 0 !important;
+        }
+        .pp-sheet input,
+        .pp-sheet select,
+        .pp-sheet textarea {
+            font-size: inherit !important;
+            min-height: 0 !important;
+        }
+        .pp-sheet #comp-address,
+        .pp-sheet #cust-address,
+        .pp-sheet #bank-account,
+        .pp-sheet #inv-footer-notes {
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0 !important;
+            line-height: 1.25 !important;
+            overflow: visible !important;
         }
         .pp-sheet .form-print-mirror:not(.empty-print-mirror) {
             display: block !important;
@@ -3667,5 +3731,158 @@ body.mjm-loading::-webkit-scrollbar {
   #view-settings > div:first-child .flex.items-center.gap-2.shrink-0 button {
     flex: 1 1 auto !important;
     min-height: 2.5rem !important;
+  }
+}
+
+/* === GUARD CETAK AKHIR: Mencegah CSS Mobile/iPad Bocor ke Hasil Print === */
+@media print {
+  /* Sembunyikan total navigasi bawah, header fixed, sidebar & modal saat cetak */
+  #inv-mobile-bottom-nav,
+  #app-main-header,
+  #appSidebar,
+  #catalog-multi-select-modal,
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Reset margin/padding/background bocoran dari mode mobile & desktop fixed header */
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    min-height: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #app-shell-wrap,
+  #app-shell-wrap > div.flex-1 {
+    margin: 0 !important;
+    margin-left: 0 !important;
+    padding: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  #view-editor {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .a4-paper,
+  #view-editor .a4-paper {
+    padding: 8mm 10mm 6mm 10mm !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Kembalikan kop surat menjadi 2 kolom sejajar rapi (kiri: perusahaan, kanan: judul + meta) */
+  #company-header-section {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+  #company-header-left {
+    width: 60% !important;
+    align-items: flex-start !important;
+  }
+  #company-header-right {
+    width: 40% !important;
+    align-items: flex-end !important;
+    text-align: right !important;
+  }
+  #doc-title-badge {
+    width: auto !important;
+    display: inline-block !important;
+    text-align: right !important;
+    margin-bottom: 4px !important;
+    padding: 2px 14px !important;
+  }
+  #company-header-right table {
+    width: auto !important;
+    border-spacing: 0 !important;
+  }
+  #company-header-right table td:first-child {
+    width: auto !important;
+    text-align: right !important;
+    padding-right: 8px !important;
+    font-size: 9pt !important;
+  }
+  #inv-number,
+  #inv-date-display,
+  #inv-due-date-display,
+  #inv-po {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    text-align: right !important;
+    padding: 1px 4px !important;
+  }
+
+  /* Reset seluruh font 16px & min-height mobile agar muat rapi 1 halaman F4 */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: inherit !important;
+    min-height: 0 !important;
+    line-height: 1.25 !important;
+  }
+  #comp-address,
+  #cust-address,
+  #bank-account,
+  #inv-footer-notes {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    line-height: 1.25 !important;
+    overflow: visible !important;
+  }
+  #company-contact-list > div > span {
+    min-width: 0 !important;
+    font-size: inherit !important;
+  }
+  #company-contact-list input.doc-input {
+    padding: 0 !important;
+  }
+
+  /* Tabel rincian barang pas 100% lebar kertas — nol terpotong di kanan! */
+  #section-items-table .overflow-x-auto {
+    overflow: visible !important;
+    border-radius: 0.5rem !important;
+  }
+  #invoice-items-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: auto !important;
+  }
+  #invoice-items-table th,
+  #invoice-items-table td {
+    min-width: 0 !important;
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+
+  /* Jaga agar footer elektronik tetap menyatu di halaman yang sama */
+  #section-summary-payment {
+    margin-top: 6px !important;
+  }
+  #section-footer-notes {
+    margin-top: 4px !important;
   }
 }
