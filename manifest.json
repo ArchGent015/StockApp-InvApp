@@ -1,0 +1,26 @@
+{
+  "name": "PT Marindo Jaya Maros — Portal Stok & Invoice",
+  "short_name": "Marindo App",
+  "description": "Aplikasi terpadu pencatatan stok packing (StockPack) dan faktur/dokumen dagang (Invoice) PT Marindo Jaya Maros.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#041828",
+  "theme_color": "#0c4a6e",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png?v=20261230",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.png?v=20261230",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
