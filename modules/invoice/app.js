@@ -3469,6 +3469,69 @@
             });
         }
 
+        function getAvailableStockForCatalogProduct(prod) {
+            try {
+                const raw = localStorage.getItem('stokpack_inventory_v1');
+                if (!raw) return null;
+                const sp = JSON.parse(raw);
+                if (!sp || !Array.isArray(sp.packings)) return null;
+
+                const norm = s => String(s || '').trim().toLowerCase();
+                const tName = norm(prod.name);
+                const tSpec = norm(prod.spec || prod.size || '');
+                const tCode = norm(prod.code || prod.sku || '');
+                if (!tName && !tCode) return null;
+
+                const packingMap = {};
+                let inMc = 0, inKg = 0, outMc = 0, outKg = 0, matched = false;
+
+                const isMatch = (name, size, code) => {
+                    const nName = norm(name);
+                    const nSize = norm(size);
+                    const nCode = norm(code === '-' ? '' : code);
+                    if (tSpec) {
+                        if (tName && nName === tName && nSize === tSpec) return true;
+                        if (tCode && nCode && nCode === tCode && nSize === tSpec) return true;
+                        return false;
+                    }
+                    if (tName && nName === tName) return true;
+                    if (tCode && nCode && nCode === tCode) return true;
+                    return false;
+                };
+
+                sp.packings.forEach(pk => {
+                    if (!pk) return;
+                    if (pk.id) packingMap[pk.id] = pk;
+                    if (pk.archived) return;
+                    if (isMatch(pk.product, pk.size, pk.productCode)) {
+                        matched = true;
+                        inMc += Number(pk.cartons) || 0;
+                        inKg += Number(pk.totalKg) || 0;
+                    }
+                });
+
+                (Array.isArray(sp.outbounds) ? sp.outbounds : []).forEach(o => {
+                    if (!o || o.archived) return;
+                    const pk = o.packingId ? packingMap[o.packingId] : null;
+                    const oName = o.product || (pk ? pk.product : '');
+                    const oSize = (o.size !== undefined && o.size !== null) ? o.size : (pk ? pk.size : '');
+                    const oCode = o.productCode || (pk ? pk.productCode : '');
+                    if (isMatch(oName, oSize, oCode)) {
+                        outMc += Number(o.cartons) || 0;
+                        outKg += Number(o.kg) || 0;
+                    }
+                });
+
+                if (!matched) return null;
+                return {
+                    remMc: Math.max(0, inMc - outMc),
+                    remKg: Math.max(0, Math.round((inKg - outKg) * 100) / 100)
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
         function applySelectedProductCatalog(productId) {
             const select = document.getElementById('product-quick-select');
             if (!productId) return;
@@ -3477,12 +3540,31 @@
             if (select) select.value = '';
             if (!prod) return;
 
+            const unit = prod.unit || 'Box';
+            const isWeightOrPieceUnit = (unit === 'Kg' || unit === 'Ton' || unit === 'Ekor');
+            const avail = getAvailableStockForCatalogProduct(prod);
+            let autoQty = 1;
+            let autoStockInfo = '';
+
+            if (avail) {
+                if (isWeightOrPieceUnit && avail.remKg > 0) {
+                    autoQty = avail.remKg;
+                    autoStockInfo = `${autoQty} ${unit} sesuai stok`;
+                } else if (!isWeightOrPieceUnit && avail.remMc > 0) {
+                    autoQty = avail.remMc;
+                    autoStockInfo = `${autoQty} ${unit} sesuai stok`;
+                } else if (avail.remKg > 0) {
+                    autoQty = avail.remKg;
+                    autoStockInfo = `${autoQty} kg sesuai stok`;
+                }
+            }
+
             const newVariant = {
                 id: Date.now() + 1,
                 spec: prod.spec || '',
-                qty: 1,
-                unit: prod.unit || 'Box',
-                mcNet: (prod.unit === 'Kg' || prod.unit === 'Ton' || prod.unit === 'Ekor') ? 1 : (Number(prod.mcNet) || 10),
+                qty: autoQty,
+                unit: unit,
+                mcNet: isWeightOrPieceUnit ? 1 : (Number(prod.mcNet) || 10),
                 grossWeight: 0,
                 price: Number(prod.price) || 0
             };
@@ -3518,7 +3600,12 @@
             renderItemsTable();
             autoSyncContainerLampiranIfEnabled();
             saveDraftState();
-            showToast(`Produk "${prod.name}" ditambahkan ke tabel.`, 'info');
+            showToast(
+                autoStockInfo
+                    ? `Produk "${prod.name}" ditambahkan (${autoStockInfo} — dapat diubah/dikurangi).`
+                    : `Produk "${prod.name}" ditambahkan ke tabel.`,
+                'info'
+            );
         }
 
         async function handleSaveProductForm(event) {
