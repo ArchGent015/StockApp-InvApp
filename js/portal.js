@@ -523,10 +523,9 @@
   refreshSsoUI();
   refreshHubUI();
 
-  const existingSession = window.MJMBridge && window.MJMBridge.auth ? window.MJMBridge.auth.getSession() : null;
-  if (existingSession && existingSession.user) {
-    unlockPortal();
-  } else {
-    showPortalLogin();
+  // Wajib login setiap kali aplikasi portal baru dibuka / dimuat ulang
+  if (window.MJMBridge && window.MJMBridge.auth) {
+    window.MJMBridge.auth.clearSession();
   }
+  showPortalLogin();
 })();

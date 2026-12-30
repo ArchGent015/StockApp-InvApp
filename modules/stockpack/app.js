@@ -440,6 +440,7 @@
             lastCloudStateJson = incomingJson;
             fbApplyingRemote = true;
             state = normalized;
+            invalidateBalanceCache();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
             fbApplyingRemote = false;
@@ -816,6 +817,7 @@
       }
 
       function saveState() {
+        invalidateBalanceCache();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           if (window.MJMBridge && window.MJMBridge.catalog && typeof window.MJMBridge.catalog.syncFromStockPack === 'function') {
@@ -1086,16 +1088,41 @@
         showToast(`Periode "${label}" dipulihkan (${count} batch kembali aktif).`);
       }
 
+      const _balanceCache = new Map();
+      let _balanceCacheVersion = 0;
+
+      function invalidateBalanceCache() {
+        _balanceCacheVersion++;
+        _balanceCache.clear();
+      }
+
       function computePackingBalances(maxDate = '') {
+        const cacheKey = `${_balanceCacheVersion}|${maxDate}|${state.packings.length}|${state.outbounds.length}`;
+        const cached = _balanceCache.get(cacheKey);
+        if (cached) return cached;
+
         const map = {};
         const sortedPackings = [...state.packings]
           .filter(pk => !isArchived(pk) && (!maxDate || pk.date <= maxDate))
           .sort((a, b) =>
             String(a.date || '').localeCompare(String(b.date || '')) || String(a.id || '').localeCompare(String(b.id || ''))
           );
+
+        const byOwnerProdSize = new Map();
+        const byOwnerCode = new Map();
+        const byOwnerProd = new Map();
+        const pushIdx = (idxMap, key, pk) => {
+          let arr = idxMap.get(key);
+          if (!arr) { arr = []; idxMap.set(key, arr); }
+          arr.push(pk);
+        };
+
         sortedPackings.forEach(pk => {
           const inCartons = Number(pk.cartons) || 0;
           const inKg = Number(pk.totalKg) || 0;
+          const code = normKey(getProductCode(pk) === '-' ? '' : getProductCode(pk));
+          const product = normKey(pk.product);
+          const size = normKey(pk.size);
           map[pk.id] = {
             inCartons,
             inKg,
@@ -1104,10 +1131,13 @@
             remCartons: inCartons,
             remKg: inKg,
             ownerId: pk.ownerId,
-            code: normKey(getProductCode(pk) === '-' ? '' : getProductCode(pk)),
-            product: normKey(pk.product),
-            size: normKey(pk.size)
+            code,
+            product,
+            size
           };
+          pushIdx(byOwnerProdSize, `${pk.ownerId}\u0000${product}\u0000${size}`, pk);
+          if (code) pushIdx(byOwnerCode, `${pk.ownerId}\u0000${code}`, pk);
+          if (product) pushIdx(byOwnerProd, `${pk.ownerId}\u0000${product}`, pk);
         });
 
         const sortedOutbounds = [...state.outbounds]
@@ -1126,29 +1156,22 @@
           const oSize = normKey(info.size);
 
           // Priority 1: exact owner + product + size
-          let candidates = sortedPackings.filter(pk => {
-            const b = map[pk.id];
-            return b.ownerId === oOwner && b.product === oProd && b.size === oSize;
-          });
+          let candidates = byOwnerProdSize.get(`${oOwner}\u0000${oProd}\u0000${oSize}`);
           // Priority 2: exact owner + code
-          if (candidates.length === 0 && oCode) {
-            candidates = sortedPackings.filter(pk => {
-              const b = map[pk.id];
-              return b.ownerId === oOwner && b.code === oCode;
-            });
+          if ((!candidates || candidates.length === 0) && oCode) {
+            candidates = byOwnerCode.get(`${oOwner}\u0000${oCode}`);
           }
           // Priority 3: exact owner + product (if size omitted)
-          if (candidates.length === 0 && oProd) {
-            candidates = sortedPackings.filter(pk => {
-              const b = map[pk.id];
-              return b.ownerId === oOwner && b.product === oProd;
-            });
+          if ((!candidates || candidates.length === 0) && oProd) {
+            candidates = byOwnerProd.get(`${oOwner}\u0000${oProd}`);
           }
+          if (!candidates || candidates.length === 0) return;
 
-          candidates.forEach(pk => {
+          for (let i = 0; i < candidates.length; i++) {
+            const pk = candidates[i];
             const b = map[pk.id];
-            if (remMcToTake <= 0 && remKgToTake <= 0.0001) return;
-            if (b.remCartons <= 0 && b.remKg <= 0.0001) return;
+            if (remMcToTake <= 0 && remKgToTake <= 0.0001) break;
+            if (b.remCartons <= 0 && b.remKg <= 0.0001) continue;
 
             const takeMc = Math.min(b.remCartons, remMcToTake);
             const takeKg = Math.min(b.remKg, remKgToTake);
@@ -1160,9 +1183,10 @@
 
             remMcToTake -= takeMc;
             remKgToTake = Math.round((remKgToTake - takeKg) * 100) / 100;
-          });
+          }
         });
 
+        _balanceCache.set(cacheKey, map);
         return map;
       }
 
@@ -1353,10 +1377,7 @@
         } else if (tab === 'master') {
           renderMasterData();
         }
-        if (typeof lucide !== 'undefined' && targetEl) {
-          try { lucide.createIcons({ root: targetEl }); }
-          catch (e) { lucide.createIcons(); }
-        }
+        scheduleLucideIcons();
       }
 
       // ---------- Rekap Multi-Select Product Filter ----------
