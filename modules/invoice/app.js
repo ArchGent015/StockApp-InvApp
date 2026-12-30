@@ -3458,12 +3458,14 @@
 
                 const nKey = normKey(p.name || p.nama);
                 const sKey = normKey(p.spec || p.size);
-                const spInfo = spStockMap[nKey + '|' + sKey] || spStockMap[nKey];
+                // Jika produk punya size/spec, wajib cocokkan exact name|size (jangan fallback ke total semua size!)
+                const spInfo = sKey ? (spStockMap[nKey + '|' + sKey] || null) : spStockMap[nKey];
                 const finalUnit = spInfo ? spInfo.unit : (p.unit || 'MC');
                 const isKgUnit = String(finalUnit).toLowerCase() === 'kg';
+                const hasSpCache = Object.keys(spStockMap).length > 0;
                 const finalStock = spInfo
                     ? ((isKgUnit || (spInfo.stock === 0 && spInfo.kg > 0)) ? spInfo.kg : spInfo.stock)
-                    : (p.stock != null ? Number(p.stock) : 0);
+                    : (hasSpCache ? 0 : (p.stock != null ? Number(p.stock) : 0));
                 const stockLabel = ` [Stok: ${formatWeightNumber(finalStock)} ${finalUnit}]`;
 
                 opt.textContent = `${p.name}${specLabel}${priceLabel}${stockLabel}`;
@@ -3783,12 +3785,14 @@
 
                 const nKey = normKey(p.name || p.nama);
                 const sKey = normKey(p.spec || p.size);
-                const spInfo = spStockMap[nKey + '|' + sKey] || spStockMap[nKey];
+                // Jika produk punya size/spec, wajib cocokkan exact name|size (jangan fallback ke total semua size!)
+                const spInfo = sKey ? (spStockMap[nKey + '|' + sKey] || null) : spStockMap[nKey];
                 const finalUnit = spInfo ? spInfo.unit : (p.unit || 'MC');
                 const isKgUnit = String(finalUnit).toLowerCase() === 'kg';
+                const hasSpCache = Object.keys(spStockMap).length > 0;
                 const finalStock = spInfo
                     ? ((isKgUnit || (spInfo.stock === 0 && spInfo.kg > 0)) ? spInfo.kg : spInfo.stock)
-                    : (p.stock != null ? Number(p.stock) : 0);
+                    : (hasSpCache ? 0 : (p.stock != null ? Number(p.stock) : 0));
 
                 return `<button type="button" onclick="toggleCatalogMultiSelectItem('${escapeHtml(idStr)}')" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition cursor-pointer ${isSelected ? 'bg-ocean-50/90 hover:bg-ocean-100/80 ring-1 ring-inset ring-ocean-300' : 'hover:bg-slate-50'}">
                     <div class="flex items-center gap-2.5 min-w-0">
