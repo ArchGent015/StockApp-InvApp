@@ -130,6 +130,12 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
+    /* Cegah dropdown custom Satuan terpotong di bagian bawah modal Tambah/Edit Master Barang */
+    @media screen and (min-height: 521px) {
+      #productModal .modal-panel {
+        overflow: visible !important;
+      }
+    }
     *, *::before, *::after {
       box-sizing: border-box;
     }
