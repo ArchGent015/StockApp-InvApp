@@ -241,6 +241,9 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       } else if (msg.type === 'SSO_LOGIN' || msg.type === 'SSO_LOGOUT') {
+        if (msg.type === 'SSO_LOGOUT') {
+          try { sessionStorage.removeItem('mjm_portal_tab_unlocked_v1'); } catch (e) {}
+        }
         refreshSsoUI();
       } else if (msg.type === 'STOCK_DEDUCTED') {
         if (msg.source !== 'invoice') {
@@ -339,6 +342,7 @@
   }
 
   function unlockPortal() {
+    try { sessionStorage.setItem('mjm_portal_tab_unlocked_v1', '1'); } catch (e) {}
     if (loginScreen) {
       loginScreen.classList.add('hidden');
       loginScreen.classList.remove('flex');
@@ -523,9 +527,17 @@
   refreshSsoUI();
   refreshHubUI();
 
-  // Wajib login setiap kali aplikasi portal baru dibuka / dimuat ulang
-  if (window.MJMBridge && window.MJMBridge.auth) {
-    window.MJMBridge.auth.clearSession();
+  // Wajib login saat tab/browser baru dibuka; tetap login saat halaman di-refresh di tab yang sama
+  const TAB_UNLOCK_KEY = 'mjm_portal_tab_unlocked_v1';
+  let unlockedInThisTab = false;
+  try { unlockedInThisTab = sessionStorage.getItem(TAB_UNLOCK_KEY) === '1'; } catch (e) {}
+  const existingSession = window.MJMBridge && window.MJMBridge.auth ? window.MJMBridge.auth.getSession() : null;
+  if (unlockedInThisTab && existingSession && existingSession.user) {
+    unlockPortal();
+  } else {
+    if (window.MJMBridge && window.MJMBridge.auth) {
+      window.MJMBridge.auth.clearSession();
+    }
+    showPortalLogin();
   }
-  showPortalLogin();
 })();
