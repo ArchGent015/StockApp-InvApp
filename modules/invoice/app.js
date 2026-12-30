@@ -621,10 +621,10 @@
 
         function formatWeightNumber(num) {
             const val = Number(num) || 0;
-            return val.toLocaleString('id-ID', {
+            return (Math.round(val * 10) / 10).toLocaleString('id-ID', {
                 useGrouping: true,
                 minimumFractionDigits: 0,
-                maximumFractionDigits: 2
+                maximumFractionDigits: 1
             });
         }
 
@@ -4038,7 +4038,7 @@
             const cancelBtn = document.getElementById('stock-overflow-cancel');
             const continueBtn = document.getElementById('stock-overflow-continue');
 
-            const fmtNum = n => (Math.round(Number(n || 0) * 100) / 100).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+            const fmtNum = n => (Math.round(Number(n || 0) * 10) / 10).toLocaleString('id-ID', { maximumFractionDigits: 1 });
 
             if (!modal || !listEl || !cancelBtn || !continueBtn) {
                 const text = items.map(it => {

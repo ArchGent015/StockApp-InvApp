@@ -53,10 +53,10 @@
       let ownerCompareChart = null;
 
       // ---------- Utility ----------
-      const numFmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
+      const numFmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
       function fmtKg(val) {
         const n = Number(val) || 0;
-        return numFmt.format(Math.round(n * 100) / 100);
+        return numFmt.format(Math.round(n * 10) / 10);
       }
       function fmtInt(val) {
         return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(val) || 0);
