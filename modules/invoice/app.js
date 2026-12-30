@@ -6135,20 +6135,28 @@
                     rseal?.classList.add('hidden'); rseal?.classList.remove('flex');
                 }
                 const rt = document.getElementById('verify-row-total');
-                if (ml === 'PACKING LIST') rt?.classList.add('hidden');
-                else {
+                const rb = document.getElementById('verify-row-balance');
+                const rawStatus = String(d.status || 'Belum Lunas').trim();
+                const numDp = Number(d.dpAmount) || 0;
+                const numBal = Number(d.balanceDue) || 0;
+                const isPaid = rawStatus === 'Lunas';
+                if (ml === 'PACKING LIST') {
+                    rt?.classList.add('hidden');
+                    rb?.classList.add('hidden'); rb?.classList.remove('flex');
+                } else {
                     rt?.classList.remove('hidden');
                     const fmt = (typeof formatCurrency === 'function') ? formatCurrency(d.grandTotal || 0, c) : `${c} ${d.grandTotal || 0}`;
                     document.getElementById('verify-doc-total').textContent = fmt;
-                    const rb = document.getElementById('verify-row-balance');
-                    if (rb && Number(d.dpAmount) > 0 && Number(d.balanceDue) > 0) {
+                    if (rb && !isPaid && numDp > 0 && numBal > 0) {
                         rb.classList.remove('hidden'); rb.classList.add('flex');
-                        document.getElementById('verify-doc-balance').textContent = (typeof formatCurrency === 'function') ? formatCurrency(d.balanceDue, c) : `${c} ${d.balanceDue}`;
+                        document.getElementById('verify-doc-balance').textContent = (typeof formatCurrency === 'function') ? formatCurrency(numBal, c) : `${c} ${numBal}`;
+                    } else if (rb) {
+                        rb.classList.add('hidden'); rb.classList.remove('flex');
                     }
                 }
                 const se = document.getElementById('verify-doc-status');
                 if (se) {
-                    const st = d.status || 'Belum Lunas';
+                    const st = isPaid ? 'Lunas' : (numDp > 0 && numBal > 0 ? 'DP / Sebagian' : rawStatus);
                     se.textContent = st;
                     se.className = st === 'Lunas' ? 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800'
                         : st === 'DP / Sebagian' ? 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-100 text-sky-800'
@@ -6184,56 +6192,7 @@
                 return;
             }
 
-            const modeLabel = String(doc.mode || fallbackMode).replace(/_/g, ' ').toUpperCase();
-            const curr = doc.currency || 'IDR';
-            document.getElementById('verify-doc-mode').textContent = modeLabel;
-            document.getElementById('verify-doc-number').textContent = doc.invNumber || fallbackNo;
-            document.getElementById('verify-doc-date').textContent = doc.invDate || '-';
-            document.getElementById('verify-doc-cust').textContent = doc.custName || '-';
-
-            const rowPo = document.getElementById('verify-row-po');
-            if (rowPo && (doc.poNumber || '').trim()) {
-                rowPo.classList.remove('hidden'); rowPo.classList.add('flex');
-                document.getElementById('verify-doc-po').textContent = doc.poNumber;
-            }
-            const rowCont = document.getElementById('verify-row-cont');
-            if (rowCont && (doc.shipNotes || '').trim()) {
-                rowCont.classList.remove('hidden'); rowCont.classList.add('flex');
-                document.getElementById('verify-doc-cont').textContent = doc.shipNotes;
-            }
-            const rowTotal = document.getElementById('verify-row-total');
-            if (modeLabel === 'PACKING LIST') {
-                rowTotal?.classList.add('hidden');
-            } else {
-                const fmt = (typeof formatCurrency === 'function') ? formatCurrency(doc.grandTotal || 0, curr) : `${curr} ${doc.grandTotal || 0}`;
-                document.getElementById('verify-doc-total').textContent = fmt;
-                const rowBal = document.getElementById('verify-row-balance');
-                if (rowBal && Number(doc.dpAmount) > 0 && Number(doc.balanceDue) > 0) {
-                    rowBal.classList.remove('hidden'); rowBal.classList.add('flex');
-                    document.getElementById('verify-doc-balance').textContent = (typeof formatCurrency === 'function')
-                        ? formatCurrency(doc.balanceDue, curr)
-                        : `${curr} ${doc.balanceDue}`;
-                }
-            }
-            const stEl = document.getElementById('verify-doc-status');
-            if (stEl) {
-                const st = doc.status || 'Belum Lunas';
-                stEl.textContent = st;
-                if (st === 'Lunas') {
-                    stEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800';
-                } else if (st === 'DP / Sebagian') {
-                    stEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-100 text-sky-800';
-                } else {
-                    stEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800';
-                }
-            }
-            const signer = [doc.signName, doc.signTitle].filter(Boolean).join(' — ');
-            const rowSigner = document.getElementById('verify-row-signer');
-            if (rowSigner && signer) {
-                rowSigner.classList.remove('hidden'); rowSigner.classList.add('flex');
-                document.getElementById('verify-doc-signer').textContent = signer;
-            }
-            if (window.lucide) window.lucide.createIcons();
+            fillVerifyDetails(doc, false);
         };
 
         // --- FITUR PRATINJAU CETAK (F4 / PDF) ---
@@ -6490,11 +6449,11 @@
             });
         }
 
-        function closePrintPreview() {
+        function closePrintPreview(skipReturnTab = false) {
             const modal = document.getElementById('print-preview-modal');
             if (modal) modal.classList.add('hidden');
             document.body.style.overflow = '';
-            if (window.__MJM_PREVIEW_RETURN_TAB__) {
+            if (!skipReturnTab && window.__MJM_PREVIEW_RETURN_TAB__) {
                 const returnTab = window.__MJM_PREVIEW_RETURN_TAB__;
                 window.__MJM_PREVIEW_RETURN_TAB__ = null;
                 if (typeof switchTab === 'function') switchTab(returnTab);
@@ -6502,9 +6461,11 @@
         }
 
         function printFromPreview() {
-            closePrintPreview();
+            const returnTabAfterPrint = window.__MJM_PREVIEW_RETURN_TAB__ || null;
+            window.__MJM_PREVIEW_RETURN_TAB__ = null;
+            closePrintPreview(true);
             setTimeout(() => {
-                printInvoiceDocument();
+                printInvoiceDocument(returnTabAfterPrint);
             }, 120);
         }
 
@@ -6568,9 +6529,15 @@
             setTimeout(restoreBaseDocumentTitle, 200);
         });
 
-        function printInvoiceDocument() {
+        function printInvoiceDocument(returnTabAfterPrint = null) {
             if (isPrintInProgress) return;
             isPrintInProgress = true;
+            // Pastikan #view-editor aktif agar tidak tercetak halaman putih kosong (mis. saat dicetak dari Rekapitulasi)
+            const editorEl = document.getElementById('view-editor');
+            const wasEditorHidden = editorEl ? editorEl.classList.contains('hidden') : false;
+            if (wasEditorHidden && typeof switchTab === 'function') {
+                switchTab('editor');
+            }
             publishDocumentForQrSilent(true);
             updateElectronicSignatureQR();
             toggleContainerLampiran();
@@ -6584,6 +6551,9 @@
                 } finally {
                     setTimeout(() => {
                         restoreBaseDocumentTitle();
+                        if (returnTabAfterPrint && typeof switchTab === 'function') {
+                            switchTab(returnTabAfterPrint);
+                        }
                         isPrintInProgress = false;
                     }, 300);
                 }

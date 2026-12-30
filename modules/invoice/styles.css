@@ -1624,8 +1624,8 @@
 
             #section-summary-payment > div:last-child {
                 width: auto !important;
-                min-width: 255px !important;
-                max-width: 295px !important;
+                min-width: 270px !important;
+                max-width: 320px !important;
                 flex-shrink: 0 !important;
                 overflow: visible !important;
             }
@@ -1634,6 +1634,7 @@
                 width: 100% !important;
                 overflow: visible !important;
                 padding: 8px 10px !important;
+                box-sizing: border-box !important;
             }
 
             /* Samakan kotak Total Tagihan saat dicetak dengan tampilan Pratinjau */
@@ -1648,9 +1649,13 @@
 
             #box-summary-totals > div > div,
             #row-balance-due > div {
-                min-width: 108px !important;
+                min-width: 96px !important;
                 width: auto !important;
                 flex-shrink: 0 !important;
+            }
+            #row-balance-due {
+                gap: 8px !important;
+                white-space: nowrap !important;
             }
 
             #box-summary-totals .border-dashed,
@@ -1736,6 +1741,9 @@
         body.cloud-verify-view #sidebarBackdrop,
         body.cloud-verify-view #app-main-header,
         body.cloud-verify-view #overdue-global-banner,
+        body.cloud-verify-view #inv-mobile-bottom-nav,
+        body.cloud-verify-view #catalog-multi-select-modal,
+        body.cloud-verify-view #print-preview-modal,
         body.cloud-verify-view #view-editor {
             display: none !important;
         }
@@ -3734,19 +3742,16 @@ body.mjm-loading::-webkit-scrollbar {
   }
 }
 
-/* === GUARD CETAK AKHIR: Mencegah CSS Mobile/iPad Bocor ke Hasil Print === */
+/* === GUARD CETAK AKHIR: Hanya Reset Chrome Mobile/iPad/Header Fixed (Jangan Timpa Layout F4 Asli!) === */
 @media print {
   /* Sembunyikan total navigasi bawah, header fixed, sidebar & modal saat cetak */
   #inv-mobile-bottom-nav,
   #app-main-header,
   #appSidebar,
+  #print-preview-modal,
   #catalog-multi-select-modal,
   .no-print {
     display: none !important;
-    visibility: hidden !important;
-    height: 0 !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
   }
 
   /* Reset margin/padding/background bocoran dari mode mobile & desktop fixed header */
@@ -3770,77 +3775,39 @@ body.mjm-loading::-webkit-scrollbar {
     padding-bottom: 0 !important;
     min-height: auto !important;
     overflow: visible !important;
-  }
-
-  #view-editor {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  .a4-paper,
-  #view-editor .a4-paper {
-    padding: 8mm 10mm 6mm 10mm !important;
-    margin: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    min-height: auto !important;
-    overflow: visible !important;
     width: 100% !important;
     max-width: 100% !important;
   }
 
-  /* Kembalikan kop surat menjadi 2 kolom sejajar rapi (kiri: perusahaan, kanan: judul + meta) */
-  #company-header-section {
-    flex-direction: row !important;
-    align-items: flex-start !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-  }
-  #company-header-left {
-    width: 60% !important;
-    align-items: flex-start !important;
-  }
-  #company-header-right {
-    width: 40% !important;
-    align-items: flex-end !important;
-    text-align: right !important;
-  }
-  #doc-title-badge {
-    width: auto !important;
-    display: inline-block !important;
-    text-align: right !important;
-    margin-bottom: 4px !important;
-    padding: 2px 14px !important;
-  }
-  #company-header-right table {
-    width: auto !important;
-    border-spacing: 0 !important;
-  }
-  #company-header-right table td:first-child {
-    width: auto !important;
-    text-align: right !important;
-    padding-right: 8px !important;
-    font-size: 9pt !important;
-  }
-  #inv-number,
-  #inv-date-display,
-  #inv-due-date-display,
-  #inv-po {
-    width: auto !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    text-align: right !important;
-    padding: 1px 4px !important;
+  #view-editor {
+    display: block !important;
+    visibility: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
-  /* Reset seluruh font 16px & min-height mobile agar muat rapi 1 halaman F4 */
+  /* Gunakan padding horizontal 0 agar tidak dobel dengan @page margin 10mm */
+  .a4-paper,
+  #view-editor .a4-paper {
+    padding: 8mm 0 3mm 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Reset font 16px & min-height mobile agar tidak bocor ke hasil cetak */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   select,
   textarea {
     font-size: inherit !important;
     min-height: 0 !important;
-    line-height: 1.25 !important;
   }
   #comp-address,
   #cust-address,
@@ -3848,41 +3815,38 @@ body.mjm-loading::-webkit-scrollbar {
   #inv-footer-notes {
     min-height: 0 !important;
     height: auto !important;
-    padding: 0 !important;
-    line-height: 1.25 !important;
     overflow: visible !important;
-  }
-  #company-contact-list > div > span {
-    min-width: 0 !important;
-    font-size: inherit !important;
-  }
-  #company-contact-list input.doc-input {
-    padding: 0 !important;
   }
 
-  /* Tabel rincian barang pas 100% lebar kertas — nol terpotong di kanan! */
+  /* Pastikan wrapper tabel tidak memotong atau memberi min-width mobile 920px saat cetak */
+  #section-items-table {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
   #section-items-table .overflow-x-auto {
     overflow: visible !important;
-    border-radius: 0.5rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   #invoice-items-table {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    table-layout: auto !important;
+    box-sizing: border-box !important;
   }
-  #invoice-items-table th,
-  #invoice-items-table td {
-    min-width: 0 !important;
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
-  }
+}
 
-  /* Jaga agar footer elektronik tetap menyatu di halaman yang sama */
-  #section-summary-payment {
-    margin-top: 6px !important;
-  }
-  #section-footer-notes {
-    margin-top: 4px !important;
-  }
+/* === GUARD HALAMAN VERIFIKASI QR: Pastikan Navigasi Bawah & Chrome Aplikasi Tidak Pernah Muncul === */
+html body.cloud-verify-view {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+html body.cloud-verify-view #inv-mobile-bottom-nav,
+html body.cloud-verify-view #app-main-header,
+html body.cloud-verify-view #appSidebar,
+html body.cloud-verify-view #sidebarBackdrop,
+html body.cloud-verify-view #catalog-multi-select-modal,
+html body.cloud-verify-view #print-preview-modal {
+  display: none !important;
+  visibility: hidden !important;
 }

@@ -1456,9 +1456,6 @@ select.sp-native-select-hidden {
   #toastContainer,
   .no-print {
     display: none !important;
-    visibility: hidden !important;
-    height: 0 !important;
-    overflow: hidden !important;
   }
 
   #mainContent {
