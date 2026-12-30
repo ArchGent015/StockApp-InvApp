@@ -204,4 +204,48 @@ html, body {
   button, a, input, select, textarea {
     touch-action: manipulation;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+}
+
+/* === Selular Mode Lanskap (tinggi layar pendek): Anti Auto-Zoom & Safe Area === */
+@media (orientation: landscape) and (max-height: 540px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .portal-shell {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  #portal-login-screen {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding-top: max(0.75rem, env(safe-area-inset-top)) !important;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+    padding-left: max(1rem, env(safe-area-inset-left)) !important;
+    padding-right: max(1rem, env(safe-area-inset-right)) !important;
+    min-height: 100dvh;
+  }
+
+  .sync-toast {
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    left: max(0.75rem, env(safe-area-inset-left));
+    right: max(0.75rem, env(safe-area-inset-right));
+    text-align: center;
+  }
+
+  /* Cegah iOS Safari auto-zoom saat mengetik dalam mode lanskap */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  button, a, input, select, textarea {
+    touch-action: manipulation;
+  }
 }

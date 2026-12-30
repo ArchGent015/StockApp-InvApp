@@ -1084,10 +1084,46 @@ select.sp-native-select-hidden {
   #printPreviewPaper td {
     padding: 4px 5px !important;
   }
+
+  /* Optimalisasi tambahan tampilan StockPack selular */
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  textarea {
+    resize: none !important;
+  }
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-panel {
+    max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
-/* === Selular Mode Lanskap (tinggi layar pendek): Sidebar, Notch Samping & Scroll === */
+/* === Selular Mode Lanskap (tinggi layar pendek): Navigasi Kompak, Sidebar, Notch & Anti Auto-Zoom === */
 @media (orientation: landscape) and (max-height: 540px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Cegah iOS Safari auto-zoom saat mengetik dalam mode lanskap */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea,
+  .sp-select-btn {
+    font-size: 16px !important;
+  }
+
+  textarea {
+    resize: none !important;
+  }
+
+  button, a, input, select, textarea, .sp-select-btn {
+    touch-action: manipulation;
+  }
+
   #sidebar {
     height: 100vh !important;
     height: 100dvh !important;
@@ -1109,14 +1145,63 @@ select.sp-native-select-hidden {
     padding: 6px 10px !important;
   }
 
+  #mainContent {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)) !important;
+  }
+
   #mainContent > header {
+    padding-top: max(0.35rem, env(safe-area-inset-top)) !important;
+    padding-bottom: 0.35rem !important;
     padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
     padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
   }
 
+  /* Navigasi bawah kompak satu baris horizontal agar hemat ruang vertikal lanskap */
   nav[aria-label="Navigasi bawah"] {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-top: 1px solid rgba(203, 213, 225, 0.85) !important;
+    box-shadow: 0 -4px 16px -6px rgba(15, 23, 42, 0.14) !important;
+    padding-top: 0.25rem !important;
     padding-left: max(0.5rem, env(safe-area-inset-left)) !important;
     padding-right: max(0.5rem, env(safe-area-inset-right)) !important;
-    padding-bottom: max(0.35rem, env(safe-area-inset-bottom)) !important;
+    padding-bottom: max(0.25rem, env(safe-area-inset-bottom)) !important;
+    gap: 0.25rem !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item {
+    flex-direction: row !important;
+    min-height: 36px !important;
+    padding: 0.25rem 0.35rem !important;
+    gap: 0.3rem !important;
+    border-radius: 0.5rem !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-nav-item span:not(.mobile-dot) {
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+
+  nav[aria-label="Navigasi bawah"] .mobile-dot {
+    display: none !important;
+  }
+
+  #toastContainer {
+    bottom: calc(3.5rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .modal-panel {
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #printPreviewModal > div.no-print {
+    padding-top: max(0.35rem, env(safe-area-inset-top)) !important;
+    padding-bottom: 0.35rem !important;
+    padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
   }
 }
