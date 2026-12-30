@@ -2624,3 +2624,42 @@ body.mjm-loading::-webkit-scrollbar {
   width: 0 !important;
   height: 0 !important;
 }
+
+/* === iPhone & Mobile Only: Notch, Navigasi Bawah & Pencegahan Auto-Zoom === */
+@media (max-width: 767px) {
+  #app-main-header {
+    height: auto !important;
+    min-height: 3.5rem !important;
+    padding-top: max(0.5rem, env(safe-area-inset-top)) !important;
+    padding-bottom: 0.5rem !important;
+    padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+  }
+
+  #appSidebar {
+    padding-top: env(safe-area-inset-top) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+  }
+
+  #app-shell-wrap > div.flex-1 {
+    min-height: 100dvh;
+    padding-bottom: max(1.75rem, calc(1rem + env(safe-area-inset-bottom))) !important;
+  }
+
+  /* Cegah iOS Safari auto-zoom saat mengetik / memilih input */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  button, a, input, select, textarea {
+    touch-action: manipulation;
+  }
+
+  /* Pastikan modal / bottom sheet aman dari home indicator iPhone */
+  .modal-content,
+  [role="dialog"] > div {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}

@@ -172,3 +172,36 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .login-anim-1, .login-anim-2 { animation: none; }
 }
+
+/* === iPhone & Mobile Only: Safe-Area (Notch / Home Bar) + No Auto-Zoom === */
+@media (max-width: 767px) {
+  .portal-shell {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  #portal-login-screen {
+    padding-top: max(1.25rem, env(safe-area-inset-top)) !important;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom)) !important;
+    padding-left: max(1rem, env(safe-area-inset-left)) !important;
+    padding-right: max(1rem, env(safe-area-inset-right)) !important;
+    min-height: 100dvh;
+  }
+
+  .sync-toast {
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: max(0.75rem, env(safe-area-inset-left));
+    right: max(0.75rem, env(safe-area-inset-right));
+    text-align: center;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  button, a, input, select, textarea {
+    touch-action: manipulation;
+  }
+}
