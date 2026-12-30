@@ -1285,7 +1285,11 @@ select.sp-native-select-hidden {
     box-shadow: 0 -6px 20px -8px rgba(15, 23, 42, 0.14) !important;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-    z-index: 40 !important;
+    z-index: 25 !important;
+  }
+
+  #sidebar {
+    z-index: 50 !important;
   }
 
   nav[aria-label="Navigasi bawah"] .mobile-nav-item {
