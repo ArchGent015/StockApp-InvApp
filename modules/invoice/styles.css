@@ -935,7 +935,7 @@
 
             #company-meta-block #comp-address-wrap {
                 width: 100% !important;
-                max-width: 102mm !important;
+                max-width: 82mm !important;
             }
 
             #company-meta-block #comp-address-wrap > .form-print-mirror {
@@ -945,7 +945,7 @@
                 text-align: left !important;
                 width: 100% !important;
                 max-width: 100% !important;
-                white-space: normal !important;
+                white-space: pre-line !important;
                 overflow-wrap: break-word !important;
                 word-break: break-word !important;
                 background: transparent !important;
@@ -2156,6 +2156,12 @@
             width: 13px !important;
             height: 13px !important;
             stroke: #0369a1 !important;
+        }
+        .pp-sheet .pp-comp-address {
+            max-width: 82mm !important;
+        }
+        .pp-sheet .pp-comp-address .form-print-mirror {
+            white-space: pre-line !important;
         }
         /* Print Preview: borderless Company Address, Bank Account, and Footer Notes */
         .pp-sheet .pp-borderless-mirror,
