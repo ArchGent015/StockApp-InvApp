@@ -383,10 +383,11 @@
         const spAuth = getNamedAuth('portal-stockpack', PORTAL_FB_STOCKPACK);
         const invAuth = getNamedAuth('portal-invoice', PORTAL_FB_INVOICE);
 
+        const spEmail = userVal.includes('@') ? userVal : invEmail;
         const attempts = [];
-        if (spAuth && userVal.includes('@')) {
+        if (spAuth && spEmail) {
           attempts.push(
-            spAuth.signInWithEmailAndPassword(userVal, passVal)
+            spAuth.signInWithEmailAndPassword(spEmail, passVal)
               .then(function (cred) { return { ok: true, src: 'stockpack', cred: cred }; })
               .catch(function (err) { return { ok: false, src: 'stockpack', code: (err && err.code) || '' }; })
           );

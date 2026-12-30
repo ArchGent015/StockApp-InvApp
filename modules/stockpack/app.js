@@ -266,18 +266,27 @@
 
         if (noCfgNotice) noCfgNotice.classList.toggle('hidden', hasCfg);
 
+        const pill = document.getElementById('cloudStatusPill');
         if (fbUser && hasCfg) {
-          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.8)]';
-          label.textContent = statusOverride || `Cloud: ${fbWorkspaceId}`;
+          if (pill) {
+            pill.className = 'w-full h-9 rounded-xl bg-emerald-400/15 border border-emerald-300/35 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-white backdrop-blur-sm transition';
+            pill.title = `${fbUser.email || 'Akun Cloud'} · Workspace: ${fbWorkspaceId}`;
+          }
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.9)] animate-pulse';
+          label.textContent = statusOverride || 'Cloud Sync';
           if (gateDot) gateDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.8)]';
-          if (gateLabel) gateLabel.textContent = statusOverride || `Cloud: ${fbWorkspaceId}`;
+          if (gateLabel) gateLabel.textContent = statusOverride || 'Cloud Sync';
           emailEl.textContent = fbUser.email || 'Akun Cloud';
-          emailEl.classList.remove('hidden');
+          emailEl.classList.add('hidden');
           loginBtn.classList.add('hidden');
           logoutBtn.classList.remove('hidden');
           if (syncRow) syncRow.classList.remove('hidden');
         } else if (hasCfg) {
-          dot.className = 'w-2 h-2 rounded-full bg-amber-300 shrink-0';
+          if (pill) {
+            pill.className = 'w-full h-9 rounded-xl bg-amber-400/15 border border-amber-300/30 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-amber-50 backdrop-blur-sm transition';
+            pill.title = 'Firebase siap digunakan — silakan login';
+          }
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0';
           label.textContent = 'Firebase Siap';
           if (gateDot) gateDot.className = 'w-2 h-2 rounded-full bg-amber-300 shrink-0';
           if (gateLabel) gateLabel.textContent = 'Cloud Siap';
@@ -287,7 +296,11 @@
           logoutBtn.classList.add('hidden');
           if (syncRow) syncRow.classList.add('hidden');
         } else {
-          dot.className = 'w-2 h-2 rounded-full bg-slate-300 shrink-0';
+          if (pill) {
+            pill.className = 'w-full h-9 rounded-xl bg-slate-950/25 border border-white/15 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-sky-100 backdrop-blur-sm transition';
+            pill.title = 'Mode Lokal';
+          }
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0';
           label.textContent = 'Mode Lokal';
           if (gateDot) gateDot.className = 'w-2 h-2 rounded-full bg-slate-300 shrink-0';
           if (gateLabel) gateLabel.textContent = 'Maros';
@@ -545,6 +558,16 @@
         requestAnimationFrame(() => hideSplashScreen());
       }
 
+            // Debounced Lucide icon pass (prevents repeated full-DOM scans on rapid re-renders)
+      let _lucideRaf = null;
+      function scheduleLucideIcons() {
+        if (typeof lucide === 'undefined' || typeof lucide.createIcons !== 'function') return;
+        if (_lucideRaf !== null) return;
+        _lucideRaf = requestAnimationFrame(() => {
+          _lucideRaf = null;
+          try { lucide.createIcons(); } catch (e) {}
+        });
+      }
       function initFirebaseFromSaved() {
         if (typeof firebase === 'undefined') {
           updateCloudUI();
@@ -649,9 +672,7 @@
         gate.classList.remove('gate-hidden');
         document.body.classList.add('login-locked');
         updateCloudUI();
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
+        scheduleLucideIcons();
       }
 
       function hideLoginGate() {
@@ -722,7 +743,7 @@
           if (secWrap) secWrap.classList.remove('hidden');
           if (secInput) secInput.required = true;
         }
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
       }
 
       function setAuthTab(mode) {
@@ -751,7 +772,7 @@
           if (secWrap) secWrap.classList.remove('hidden');
           if (secInput) secInput.required = true;
         }
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
       }
 
       function mapAuthError(code) {
@@ -921,7 +942,7 @@
         if (cutEl) cutEl.value = document.getElementById('rekapEndDate')?.value || '';
         renderClosePeriodPreview();
         openModal('closePeriodModal');
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
       }
       function executeClosePeriod() {
         const { ownerVal, cutoff, eligible } = getClosePeriodCandidates();
@@ -1026,7 +1047,7 @@
           }).join('');
         }
         openModal('archiveModal');
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
       }
       function restoreArchivePeriod(label) {
         let count = 0;
@@ -1224,7 +1245,7 @@
         el.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold ${colors[type] || colors.info}`;
         el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${esc(message)}</span>`;
         container.appendChild(el);
-        lucide.createIcons();
+        scheduleLucideIcons();
         _spToastTimer = setTimeout(() => {
           el.style.opacity = '0';
           el.style.transition = 'opacity 0.25s ease';
@@ -2403,7 +2424,7 @@
           if (bBadge) bBadge.className = 'inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 text-slate-600 tabular-nums min-w-[20px]';
         }
         renderMasterData();
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
       }
 
       function renderMasterData() {
@@ -2703,7 +2724,7 @@
         renderMasterData();
         updateArchiveBadge();
         updateAllOutRowStockHints();
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
       }
 
       // ---------- Auto Lot Code ----------
@@ -2865,7 +2886,7 @@
         syncPackRowMode(tr);
         renumberMultiRows();
         updateMultiPackSummary();
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
         return tr;
       }
 
@@ -2881,7 +2902,7 @@
         addMultiPackRow();
         addMultiPackRow();
         updateMultiPackSummary();
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
       }
 
       function handlePackingSubmit(e) {
@@ -3068,7 +3089,7 @@
         renumberMultiOutRows();
         updateMultiOutSummary();
         updateAllOutRowStockHints();
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
         return tr;
       }
 
@@ -3084,7 +3105,7 @@
         addMultiOutRow();
         addMultiOutRow();
         updateMultiOutSummary();
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
       }
 
       function handleKeluarSubmit(e) {
@@ -3600,7 +3621,7 @@
             document.getElementById('packingFormTitle').textContent = `Edit Data Packingan (${pk.product})`;
             document.getElementById('cancelPackingEditBtn').classList.remove('hidden');
             updateMultiPackSummary();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            scheduleLucideIcons();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           } else if (btn.dataset.action === 'delete-packing') {
             const pk = state.packings.find(p => p.id === id);
@@ -3814,7 +3835,7 @@
               }
             }
             openModal('invoiceQuickPreviewModal');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            scheduleLucideIcons();
             return;
           }
           if (btn.dataset.action === 'open-invoice') {
@@ -3849,7 +3870,7 @@
             document.getElementById('cancelKeluarEditBtn').classList.remove('hidden');
             updateMultiOutSummary();
             updateAllOutRowStockHints();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            scheduleLucideIcons();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           } else if (btn.dataset.action === 'delete-keluar') {
             const isFromInvoice = ob.source === 'invoice' || String(ob.id || '').startsWith('inv_out_') || /^INV\./i.test(String(ob.docNo || '').trim());
@@ -5382,7 +5403,7 @@
             const modal = document.getElementById('printPreviewModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            scheduleLucideIcons();
             return;
           }
 
@@ -5393,7 +5414,7 @@
           const modal = document.getElementById('printPreviewModal');
           modal.classList.remove('hidden');
           modal.classList.add('flex');
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         }
 
         function closePrintPreview() {
@@ -5444,24 +5465,24 @@
         document.getElementById('packingTodayBtn').addEventListener('click', () => {
           document.getElementById('packingDateFilter').value = todayISO();
           renderPackingTable();
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         });
         document.getElementById('packingAllDateBtn').addEventListener('click', () => {
           document.getElementById('packingDateFilter').value = '';
           renderPackingTable();
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         });
 
         document.getElementById('keluarDateFilter').addEventListener('change', renderKeluarTable);
         document.getElementById('keluarTodayBtn').addEventListener('click', () => {
           document.getElementById('keluarDateFilter').value = todayISO();
           renderKeluarTable();
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         });
         document.getElementById('keluarAllDateBtn').addEventListener('click', () => {
           document.getElementById('keluarDateFilter').value = '';
           renderKeluarTable();
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         });
 
         // Master Data sub-tabs & searches
@@ -5469,11 +5490,11 @@
         document.getElementById('masterTabPemilikBtn').addEventListener('click', () => switchMasterTab('pemilik'));
         document.getElementById('masterProductSearch').addEventListener('input', () => {
           renderMasterData();
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         });
         document.getElementById('masterOwnerSearch').addEventListener('input', () => {
           renderMasterData();
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         });
 
         // Master Barang modal & CRUD
@@ -6170,7 +6191,7 @@
         document.getElementById('clearOwnerSelectBtn').addEventListener('click', () => {
           selectedOwnerCardId = 'all';
           renderPemilik();
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         });
 
         document.getElementById('ownerCardsGrid').addEventListener('click', e => {
@@ -6204,7 +6225,7 @@
             const id = card.dataset.selectOwner;
             selectedOwnerCardId = selectedOwnerCardId === id ? 'all' : id;
             renderPemilik();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            scheduleLucideIcons();
           }
         });
 
@@ -6222,7 +6243,7 @@
           pwInput.type = isPw ? 'text' : 'password';
           if (icon) {
             icon.setAttribute('data-lucide', isPw ? 'eye-off' : 'eye');
-            if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+            scheduleLucideIcons();
           }
         });
         document.getElementById('gateForgotBtn').addEventListener('click', async () => {
@@ -6336,7 +6357,7 @@
           const isPw = inp.type === 'password';
           inp.type = isPw ? 'text' : 'password';
           if (icon) icon.setAttribute('data-lucide', isPw ? 'eye-off' : 'eye');
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         });
         document.getElementById('authToggleSecBtn')?.addEventListener('click', () => {
           const inp = document.getElementById('authSecurityCode');
@@ -6345,7 +6366,7 @@
           const isPw = inp.type === 'password';
           inp.type = isPw ? 'text' : 'password';
           if (icon) icon.setAttribute('data-lucide', isPw ? 'eye-off' : 'eye');
-          if (typeof lucide !== 'undefined') lucide.createIcons();
+          scheduleLucideIcons();
         });
 
         document.getElementById('authForgotBtn').addEventListener('click', async () => {
@@ -6617,7 +6638,7 @@
 
           updateDateWrapDisplay(input, textEl);
         });
-        if (typeof lucide !== 'undefined') lucide.createIcons();
+        scheduleLucideIcons();
       }
 
       // ---------- Init ----------

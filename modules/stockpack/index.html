@@ -23,13 +23,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden login-locked">
   <!-- Full-Page Startup Login Gate -->
   <!-- Branded Splash / Loading Screen (prevents login flash on refresh) -->
   <div id="appSplashScreen" class="fixed inset-0 z-[95] login-hero-bg no-print flex flex-col items-center justify-center gap-5 px-6 text-white select-none" aria-label="Memuat StockPack">
-    <div class="w-20 h-20 rounded-3xl bg-white/12 ring-1 ring-white/25 backdrop-blur-md shadow-2xl flex items-center justify-center">
+    <div class="w-20 h-20 rounded-3xl bg-white/12 ring-1 ring-white/25 shadow-2xl flex items-center justify-center">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-12 h-12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M32 14l11 6v12l-11 6-11-6V20z" stroke="#bae6fd" />
         <path d="M32 26v12M32 26l11-6M32 26l-11-6" stroke="#bae6fd" />
@@ -55,7 +55,7 @@
     <div class="w-full max-w-[1060px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-12 items-center my-auto relative z-10">
       <!-- Left Hero Content (directly on dark marine canvas) -->
       <div class="hidden lg:block lg:col-span-7 text-white space-y-6 text-left login-anim-1">
-        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-sky-400/10 ring-1 ring-sky-300/30 backdrop-blur-md text-[11px] font-bold tracking-[0.12em] text-sky-200 uppercase shadow-lg shadow-slate-950/20">
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-sky-400/10 ring-1 ring-sky-300/30 text-[11px] font-bold tracking-[0.12em] text-sky-200 uppercase shadow-lg shadow-slate-950/20">
           <span id="gateStatusDot" class="w-2 h-2 rounded-full bg-cyan-300 shrink-0 shadow-[0_0_10px_rgba(103,232,249,0.9)] animate-pulse"></span>
           <span>PT Marindo Jaya Maros</span>
           <span class="opacity-40">•</span>
@@ -76,21 +76,21 @@
         </p>
 
         <div class="pt-2 max-w-lg mx-auto lg:mx-0 grid grid-cols-3 gap-3 text-left">
-          <div class="login-stat-pill rounded-2xl p-3.5 backdrop-blur-sm">
+          <div class="login-stat-pill rounded-2xl p-3.5">
             <div class="w-8 h-8 rounded-lg bg-sky-400/15 ring-1 ring-sky-300/25 flex items-center justify-center mb-2.5">
               <i data-lucide="layers" class="w-4 h-4 text-cyan-200"></i>
             </div>
             <div class="text-lg sm:text-xl font-extrabold text-white leading-tight tracking-tight">FIFO</div>
             <div class="text-[11px] text-sky-200/75 mt-0.5 leading-snug">Stok Keluar Otomatis</div>
           </div>
-          <div class="login-stat-pill rounded-2xl p-3.5 backdrop-blur-sm">
+          <div class="login-stat-pill rounded-2xl p-3.5">
             <div class="w-8 h-8 rounded-lg bg-sky-400/15 ring-1 ring-sky-300/25 flex items-center justify-center mb-2.5">
               <i data-lucide="printer" class="w-4 h-4 text-cyan-200"></i>
             </div>
             <div class="text-lg sm:text-xl font-extrabold text-white leading-tight tracking-tight">F4</div>
             <div class="text-[11px] text-sky-200/75 mt-0.5 leading-snug">Cetak &amp; PDF Presisi</div>
           </div>
-          <div class="login-stat-pill rounded-2xl p-3.5 backdrop-blur-sm">
+          <div class="login-stat-pill rounded-2xl p-3.5">
             <div class="w-8 h-8 rounded-lg bg-sky-400/15 ring-1 ring-sky-300/25 flex items-center justify-center mb-2.5">
               <i data-lucide="cloud" class="w-4 h-4 text-cyan-200"></i>
             </div>
@@ -205,7 +205,7 @@
     <!-- Switcher Modul Terpadu (Segmented Glass Pill) -->
     <div class="mjm-sidebar-switcher px-3 pt-3 pb-3 border-b border-white/10">
       <div class="flex items-center gap-1.5">
-        <div class="flex-1 flex items-center gap-1 p-1 rounded-xl bg-slate-950/30 ring-1 ring-white/15 backdrop-blur-sm">
+        <div class="flex-1 flex items-center gap-1 p-1 rounded-xl bg-slate-950/30 ring-1 ring-white/15">
           <div class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white text-[11px] font-bold shadow-sm select-none" style="color: #0c4a6e;" title="Modul StockPack aktif">
             <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="#0c4a6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
@@ -236,7 +236,7 @@
       </div>
     </div>
     <div class="px-5 py-5 flex items-center gap-3 border-b border-white/10">
-      <button id="sidebarLogoBtn" type="button" title="Sembunyikan sidebar" aria-label="Sembunyikan sidebar" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 ring-1 ring-white/25 backdrop-blur flex items-center justify-center shrink-0 transition cursor-pointer shadow-inner">
+      <button id="sidebarLogoBtn" type="button" title="Sembunyikan sidebar" aria-label="Sembunyikan sidebar" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 ring-1 ring-white/25 flex items-center justify-center shrink-0 transition cursor-pointer shadow-inner">
         <i data-lucide="boxes" class="w-5 h-5 text-sky-100"></i>
       </button>
       <div class="min-w-0">
@@ -292,7 +292,7 @@
     </nav>
 
     <div class="p-3.5 border-t border-white/10 space-y-2.5">
-      <div class="bg-slate-950/25 border border-white/15 rounded-xl p-3.5 text-xs backdrop-blur-sm">
+      <div class="bg-slate-950/25 border border-white/15 rounded-xl p-3.5 text-xs">
         <div class="flex items-center gap-1.5 text-sky-200/90 font-medium">
           <span class="w-1.5 h-1.5 rounded-full bg-cyan-300"></span>
           <span>Total Sisa Stok Aktif</span>
@@ -300,27 +300,21 @@
         <div class="text-lg font-extrabold text-white mt-1 tabular-nums tracking-tight" id="sidebarTotalKg">0 kg</div>
         <div class="text-sky-200/80 tabular-nums" id="sidebarTotalKarton">0 kemasan</div>
       </div>
-      <div id="cloudStatusCard" class="bg-slate-950/30 border border-white/15 rounded-xl p-3 text-[11px] space-y-2.5 backdrop-blur-sm shadow-inner">
-        <div class="flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1.5 font-semibold text-white min-w-0">
-            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-300 ring-2 ring-white/20 shrink-0"></span>
-            <span id="cloudStatusLabel" class="truncate">Mode Lokal</span>
-          </span>
-          <button type="button" id="openFirebaseConfigBtn" title="Pengaturan Firebase" aria-label="Pengaturan Firebase" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-sky-100 hover:text-white flex items-center justify-center transition shrink-0">
-            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-          </button>
+      <div id="cloudStatusCard" class="space-y-2">
+        <div id="cloudStatusPill" class="w-full h-9 rounded-xl bg-emerald-400/15 border border-emerald-300/30 px-3 flex items-center justify-center gap-2 text-[11.5px] font-bold text-white transition">
+          <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
+          <span id="cloudStatusLabel" class="truncate">Mode Lokal</span>
+          <button type="button" id="openFirebaseConfigBtn" title="Pengaturan Firebase" aria-label="Pengaturan Firebase" class="hidden"></button>
         </div>
-        <div id="cloudUserEmail" class="text-[10.5px] text-sky-100/90 bg-white/10 rounded-lg px-2 py-1 truncate hidden"></div>
-        <div class="flex gap-1.5">
-          <button type="button" id="openAuthModalBtn" class="flex-1 h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-white text-sky-900 hover:bg-sky-50 font-bold text-[11px] transition shadow-sm">
-            <i data-lucide="log-in" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Login Cloud</span>
-          </button>
-          <button type="button" id="logoutCloudBtn" class="hidden flex-1 h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/35 text-rose-50 font-semibold text-[11px] transition">
-            <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>Keluar</span>
-          </button>
-        </div>
+        <div id="cloudUserEmail" class="hidden"></div>
+        <button type="button" id="openAuthModalBtn" class="w-full h-9 inline-flex items-center justify-center gap-2 px-3 rounded-xl bg-white text-sky-900 hover:bg-sky-50 font-bold text-[11.5px] transition shadow-sm cursor-pointer">
+          <i data-lucide="log-in" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Login Cloud</span>
+        </button>
+        <button type="button" id="logoutCloudBtn" class="hidden w-full h-9 inline-flex items-center justify-center gap-2 px-3 rounded-xl bg-slate-400/20 hover:bg-rose-500/30 border border-white/20 hover:border-rose-300/40 text-sky-50 hover:text-white font-bold text-[11.5px] transition cursor-pointer">
+          <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Keluar dari Sistem</span>
+        </button>
       </div>
       <button type="button" id="openDataModalBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-sky-50 bg-white/12 hover:bg-white/22 border border-white/15 transition">
         <i data-lucide="database" class="w-3.5 h-3.5 text-sky-200"></i>
@@ -1292,7 +1286,7 @@
   </nav>
 
   <!-- Modal: Tambah / Edit Kategori Pemilik -->
-  <div id="ownerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4 no-print">
+  <div id="ownerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
     <div class="modal-panel bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-emerald-50/80 to-white border-b border-slate-200/80 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -1342,7 +1336,7 @@
   </div>
 
   <!-- Modal: Tambah / Edit Master Data Barang -->
-  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4 no-print">
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
     <div class="modal-panel bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-sky-50/80 to-white border-b border-slate-200/80 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -1459,7 +1453,7 @@
   </div>
 
   <!-- Modal: Tutup Periode (Arsipkan Stok Habis) -->
-  <div id="closePeriodModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+  <div id="closePeriodModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 no-print">
     <div class="modal-panel bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="px-5 py-4 bg-gradient-to-r from-amber-50 to-orange-50/70 border-b border-amber-200/80 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -1523,7 +1517,7 @@
   </div>
 
   <!-- Modal: Riwayat Arsip Periode -->
-  <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+  <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 no-print">
     <div class="modal-panel bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
       <div class="px-5 py-4 bg-gradient-to-r from-slate-50 to-sky-50/70 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -1548,7 +1542,7 @@
   </div>
 
   <!-- Modal: Login / Daftar Akun Cloud (Firebase Auth) -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 no-print">
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 p-4 no-print">
     <div class="modal-panel bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="marine-hero px-5 py-5 text-white relative">
         <button type="button" data-close-modal="authModal" class="absolute top-3.5 right-3.5 p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white transition" aria-label="Tutup">
@@ -1625,7 +1619,7 @@
   </div>
 
   <!-- Modal: Pengaturan Koneksi Firebase -->
-  <div id="firebaseConfigModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 no-print">
+  <div id="firebaseConfigModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/65 p-4 no-print">
     <div class="modal-panel bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -1727,7 +1721,7 @@ service cloud.firestore {
   </div>
 
   <!-- Modal: Quick Preview Invoice dari Tabel Stok Keluar -->
-  <div id="invoiceQuickPreviewModal" class="fixed inset-0 z-[92] hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 no-print">
+  <div id="invoiceQuickPreviewModal" class="fixed inset-0 z-[92] hidden items-center justify-center bg-slate-900/55 p-4 no-print">
     <div class="modal-panel bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="px-5 py-4 bg-gradient-to-r from-sky-800 to-cyan-800 text-white flex items-start justify-between gap-3">
         <div class="min-w-0">
@@ -1749,7 +1743,7 @@ service cloud.firestore {
   </div>
 
   <!-- Modal: Pratinjau Hasil Cetak (F4) -->
-  <div id="printPreviewModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-800/90 backdrop-blur-sm">
+  <div id="printPreviewModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-800/90">
     <div class="no-print bg-slate-900 text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0">
