@@ -5808,17 +5808,17 @@
                 });
                 const maxVal = Math.max(...months.map(m => m.idr), 1);
                 chartEl.innerHTML = months.map(m => {
-                    const pct = m.idr > 0 ? Math.max(8, Math.round((m.idr / maxVal) * 100)) : 4;
+                    const barPx = m.idr > 0 ? Math.max(10, Math.round((m.idr / maxVal) * 112)) : 4;
                     const barColor = m.idr > 0
-                        ? 'bg-gradient-to-t from-sky-700 to-cyan-400 shadow-xs'
-                        : 'bg-slate-100';
+                        ? 'bg-gradient-to-t from-navy-900 via-ocean-600 to-cyan-400 shadow-sm group-hover:brightness-110'
+                        : 'bg-slate-200/80';
                     const topTxt = m.idr > 0 ? formatCompactIdr(m.idr) : '-';
-                    return `<div class="flex-1 flex flex-col items-center justify-end h-full min-w-0" title="${m.label}: ${fmtMoney(m.idr, 'IDR')} (${m.count} dok)">
-                        <span class="text-[9.5px] sm:text-[10px] font-bold text-slate-600 mb-1 truncate max-w-full">${topTxt}</span>
-                        <div class="w-full max-w-[44px] flex-1 flex items-end">
-                            <div class="w-full rounded-t-lg transition-all duration-300 ${barColor}" style="height: ${pct}%;"></div>
+                    return `<div class="group flex-1 flex flex-col items-center justify-end min-w-[44px]" title="${m.label}: ${fmtMoney(m.idr, 'IDR')} (${m.count} dok)">
+                        <span class="text-[10px] font-bold ${m.idr > 0 ? 'text-navy-900' : 'text-slate-400'} mb-1.5 truncate max-w-full tabular-nums">${topTxt}</span>
+                        <div class="w-full max-w-[46px] h-[112px] flex items-end bg-slate-50 rounded-t-lg overflow-hidden">
+                            <div class="w-full rounded-t-lg transition-all duration-300 ${barColor}" style="height: ${barPx}px;"></div>
                         </div>
-                        <span class="text-[10.5px] font-semibold text-slate-500 mt-1.5">${m.label}</span>
+                        <span class="text-[10.5px] font-bold text-slate-600 mt-1.5">${m.label}</span>
                     </div>`;
                 }).join('');
                 if (totalIdrEl) totalIdrEl.textContent = fmtMoney(grandIdr6m, 'IDR');
@@ -5837,6 +5837,7 @@
             const statusLegendEl = document.getElementById('dash-status-legend');
             const paidPctEl = document.getElementById('dash-paid-pct');
             const recvEl = document.getElementById('dash-receivables-idr');
+            const recvUsdEl = document.getElementById('dash-receivables-usd');
             const cntPaid = rekap.filter(x => x.status === 'Lunas').length;
             const cntDp = rekap.filter(x => x.status === 'DP / Sebagian').length;
             const cntUnpaid = Math.max(0, rekap.length - cntPaid - cntDp);
@@ -5852,28 +5853,38 @@
             }
             if (statusLegendEl) {
                 statusLegendEl.innerHTML = `
-                    <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 py-2 px-1">
-                        <p class="text-sm font-extrabold text-emerald-700 leading-none">${cntPaid}</p>
-                        <p class="text-[10px] font-semibold text-emerald-800/80 mt-1">${isEnD ? 'Paid' : 'Lunas'}</p>
+                    <div class="rounded-xl bg-emerald-50/80 border border-emerald-100 py-2.5 px-1">
+                        <p class="text-base font-extrabold text-emerald-700 leading-none tabular-nums">${cntPaid}</p>
+                        <p class="text-[10.5px] font-semibold text-emerald-800/80 mt-1">${isEnD ? 'Paid' : 'Lunas'}</p>
                     </div>
-                    <div class="rounded-xl bg-sky-50/70 border border-sky-100 py-2 px-1">
-                        <p class="text-sm font-extrabold text-sky-700 leading-none">${cntDp}</p>
-                        <p class="text-[10px] font-semibold text-sky-800/80 mt-1">DP</p>
+                    <div class="rounded-xl bg-sky-50/80 border border-sky-100 py-2.5 px-1">
+                        <p class="text-base font-extrabold text-sky-700 leading-none tabular-nums">${cntDp}</p>
+                        <p class="text-[10.5px] font-semibold text-sky-800/80 mt-1">DP</p>
                     </div>
-                    <div class="rounded-xl bg-amber-50/70 border border-amber-100 py-2 px-1">
-                        <p class="text-sm font-extrabold text-amber-700 leading-none">${cntUnpaid}</p>
-                        <p class="text-[10px] font-semibold text-amber-800/80 mt-1">${isEnD ? 'Unpaid' : 'Belum'}</p>
+                    <div class="rounded-xl bg-amber-50/80 border border-amber-100 py-2.5 px-1">
+                        <p class="text-base font-extrabold text-amber-700 leading-none tabular-nums">${cntUnpaid}</p>
+                        <p class="text-[10.5px] font-semibold text-amber-800/80 mt-1">${isEnD ? 'Unpaid' : 'Belum'}</p>
                     </div>`;
             }
-            const totalRecvIdr = rekap.reduce((acc, inv) => {
-                if ((inv.currency || 'IDR').toUpperCase() !== 'IDR') return acc;
-                if (inv.status === 'Lunas') return acc;
+            let totalRecvIdr = 0;
+            let totalRecvUsd = 0;
+            rekap.forEach(inv => {
+                if (inv.status === 'Lunas') return;
                 const due = (inv.includeDp && Number(inv.dpAmount) > 0)
                     ? Math.max(0, Number(inv.balanceDue) || (Number(inv.grandTotal || 0) - Number(inv.dpAmount || 0)))
                     : (Number(inv.grandTotal) || 0);
-                return acc + due;
-            }, 0);
+                if ((inv.currency || 'IDR').toUpperCase() === 'USD') totalRecvUsd += due;
+                else totalRecvIdr += due;
+            });
             if (recvEl) recvEl.textContent = fmtMoney(totalRecvIdr, 'IDR');
+            if (recvUsdEl) {
+                if (totalRecvUsd > 0) {
+                    recvUsdEl.textContent = `Piutang USD: ${fmtMoney(totalRecvUsd, 'USD')}`;
+                    recvUsdEl.classList.remove('hidden');
+                } else {
+                    recvUsdEl.classList.add('hidden');
+                }
+            }
 
             // --- Infografis 3: Komposisi Jenis Dokumen ---
             const docTypesEl = document.getElementById('dash-doc-types-chart');
@@ -5901,9 +5912,9 @@
                     return `<div class="space-y-1">
                         <div class="flex items-center justify-between text-[11px]">
                             <span class="font-semibold text-slate-700">${d.label}</span>
-                            <span class="font-bold text-slate-900">${c}</span>
+                            <span class="font-bold text-slate-900 tabular-nums">${c}</span>
                         </div>
-                        <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                             <div class="h-full rounded-full ${d.color} transition-all duration-300" style="width:${w}%"></div>
                         </div>
                     </div>`;
@@ -5914,9 +5925,27 @@
             const tbody = document.getElementById('dash-recent-tbody');
             if (!tbody) return;
             if (!rekap.length) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">${isEnD ? 'No saved invoices yet.' : 'Belum ada invoice tersimpan.'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">${isEnD ? 'No saved invoices yet.' : 'Belum ada invoice tersimpan.'}</td></tr>`;
+                if (window.lucide) window.lucide.createIcons();
                 return;
             }
+            const docBadgeMap = {
+                INVOICE: { lbl: 'INV', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+                PROFORMA_INVOICE: { lbl: 'PI', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+                PURCHASE_ORDER: { lbl: 'PO', cls: 'bg-violet-50 text-violet-700 border-violet-200' },
+                PACKING_LIST: { lbl: 'PL', cls: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+                DELIVERY_ORDER: { lbl: 'SJ', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                RECEIPT: { lbl: 'KW', cls: 'bg-amber-50 text-amber-700 border-amber-200' }
+            };
+            const fmtShortDate = (raw) => {
+                const s = String(raw || '').slice(0, 10);
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return s || '-';
+                const [y, m, d] = s.split('-');
+                const mNames = isEnD
+                    ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+                    : ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                return `${parseInt(d, 10)} ${mNames[parseInt(m, 10) - 1] || m} ${y}`;
+            };
             tbody.innerHTML = rekap.slice(0, 5).map(inv => {
                 const st = inv.status || 'Belum Lunas';
                 const badgeCls = st === 'Lunas'
@@ -5924,14 +5953,23 @@
                     : st === 'DP / Sebagian'
                         ? 'bg-sky-100 text-sky-800'
                         : 'bg-amber-100 text-amber-800';
-                return `<tr class="hover:bg-slate-50 cursor-pointer" onclick="switchTab('rekap')">
-                    <td class="py-2.5 px-3 font-semibold text-navy-950 whitespace-nowrap">${escapeHtml(inv.invNumber || '-')}</td>
-                    <td class="py-2.5 px-3 text-slate-700">${escapeHtml(inv.custName || '-')}</td>
-                    <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(inv.invDate || '-')}</td>
-                    <td class="py-2.5 px-3 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold ${badgeCls}">${escapeHtml(statusLabel(st))}</span></td>
-                    <td class="py-2.5 px-3 text-right font-semibold text-navy-950 whitespace-nowrap">${escapeHtml(fmtMoney(inv.grandTotal || 0, inv.currency || 'IDR'))}</td>
+                const dMode = String(inv.docMode || inv.mode || 'INVOICE').toUpperCase();
+                const dMeta = docBadgeMap[dMode] || docBadgeMap.INVOICE;
+                const invNoEsc = escapeHtml(String(inv.invNumber || '').replace(/'/g, "\\'"));
+                return `<tr class="hover:bg-sky-50/50 transition cursor-pointer" onclick="if(typeof loadInvoiceFromRekap==='function' && '${invNoEsc}'){loadInvoiceFromRekap('${invNoEsc}');}else{switchTab('rekap');}">
+                    <td class="py-3 px-4 font-bold text-navy-950 whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.5 rounded border text-[9.5px] font-extrabold ${dMeta.cls}">${dMeta.lbl}</span>
+                            <span>${escapeHtml(inv.invNumber || '-')}</span>
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-slate-700 font-medium">${escapeHtml(inv.custName || '-')}</td>
+                    <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(fmtShortDate(inv.invDate || inv.savedAt))}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${badgeCls}">${escapeHtml(statusLabel(st))}</span></td>
+                    <td class="py-3 px-4 text-right font-extrabold text-navy-950 whitespace-nowrap tabular-nums">${escapeHtml(fmtMoney(inv.grandTotal || 0, inv.currency || 'IDR'))}</td>
                 </tr>`;
             }).join('');
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function syncSidebarDocActive(modeOverride) {
