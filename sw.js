@@ -1,5 +1,5 @@
 /* Service Worker ringan untuk PWA Marindo App (strategi network-first agar data & pembaruan selalu segar) */
-const CACHE_NAME = 'marindo-app-v20261230';
+const CACHE_NAME = 'marindo-app-v20261231';
 const CORE_ASSETS = [
   './',
   './index.html',
