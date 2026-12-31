@@ -3444,35 +3444,119 @@
                     if (Array.isArray(parsed)) local = parsed;
                 }
             } catch (e) {}
+            // Ambil master data barang terbaru langsung dari StockPack agar setiap edit di StockPack otomatis ter-update
+            let spProducts = [];
+            try {
+                const rawSp = localStorage.getItem('stokpack_inventory_v1');
+                if (rawSp) {
+                    const sp = JSON.parse(rawSp);
+                    if (sp && Array.isArray(sp.products)) spProducts = sp.products;
+                }
+            } catch (e) {}
+
+            const spById = new Map();
+            const spByKey = new Map();
+            spProducts.forEach(spP => {
+                if (!spP) return;
+                const spId = String(spP.id || '').trim();
+                const spName = String(spP.name || spP.nama || '').trim();
+                const spSpec = String(spP.size || spP.spec || '').trim();
+                if (!spName) return;
+                if (spId) spById.set(spId, spP);
+                spByKey.set(spName.toLowerCase() + '|' + spSpec.toLowerCase(), spP);
+            });
+
             const seen = new Map();
             const merged = [];
+            const seenSpIds = new Set();
+
             base.concat(local).forEach(p => {
                 if (!p) return;
-                const name = String(p.name || p.nama || '').trim().toLowerCase();
-                const spec = String(p.spec || p.size || '').trim().toLowerCase();
-                const key = name + '|' + spec;
-                if (!name) return;
+                const origName = String(p.name || p.nama || '').trim();
+                const origSpec = String(p.spec || p.size || '').trim();
+                if (!origName) return;
+
+                // Cocokkan dengan data terbaru dari StockPack (prioritas ID, lalu nama|size)
+                const spMatch = spById.get(String(p.id || '').trim())
+                    || spById.get(String(p.stockpackId || '').trim())
+                    || spByKey.get(origName.toLowerCase() + '|' + origSpec.toLowerCase())
+                    || null;
+
+                const finalItem = Object.assign({}, p);
+                if (spMatch) {
+                    if (spMatch.id) seenSpIds.add(String(spMatch.id));
+                    finalItem.name = String(spMatch.name || spMatch.nama || origName).trim();
+                    finalItem.spec = String(spMatch.size != null ? spMatch.size : (spMatch.spec != null ? spMatch.spec : origSpec)).trim();
+                    if (spMatch.unit) finalItem.unit = spMatch.unit;
+                    if (spMatch.code != null) finalItem.code = spMatch.code;
+                    if (spMatch.notes != null) finalItem.notes = spMatch.notes;
+                    const spStdKg = Number(spMatch.stdKg || spMatch.mcNet || 0);
+                    if (spStdKg > 0) {
+                        finalItem.mcNet = spStdKg;
+                        finalItem.stdKg = spStdKg;
+                    }
+                }
+
+                const key = String(finalItem.name || '').trim().toLowerCase()
+                    + '|' + String(finalItem.spec || finalItem.size || '').trim().toLowerCase()
+                    + '|' + String(finalItem.code || '').trim().toLowerCase()
+                    + '|' + String(finalItem.notes || '').trim().toLowerCase();
+
                 if (seen.has(key)) {
                     const existing = seen.get(key);
-                    const newNet = Number(p.mcNet || p.stdKg || 0);
+                    const newNet = Number(finalItem.mcNet || finalItem.stdKg || 0);
                     if (newNet > 0 && Number(existing.mcNet || 0) <= 0) {
                         existing.mcNet = newNet;
                     }
-                    if ((!existing.spec || existing.spec === '') && (p.spec || p.size)) {
-                        existing.spec = p.spec || p.size;
+                    if ((!existing.spec || existing.spec === '') && (finalItem.spec || finalItem.size)) {
+                        existing.spec = finalItem.spec || finalItem.size;
                     }
-                    if ((!existing.unit || existing.unit === '') && p.unit) {
-                        existing.unit = p.unit;
+                    if ((!existing.unit || existing.unit === '') && finalItem.unit) {
+                        existing.unit = finalItem.unit;
+                    }
+                    if (Number(finalItem.price || 0) > 0 && Number(existing.price || 0) <= 0) {
+                        existing.price = finalItem.price;
+                        existing.currency = finalItem.currency || existing.currency;
                     }
                     return;
                 }
-                const item = Object.assign({}, p);
-                if (Number(item.mcNet || 0) <= 0 && Number(item.stdKg || 0) > 0) {
-                    item.mcNet = Number(item.stdKg);
+                if (Number(finalItem.mcNet || 0) <= 0 && Number(finalItem.stdKg || 0) > 0) {
+                    finalItem.mcNet = Number(finalItem.stdKg);
                 }
-                seen.set(key, item);
-                merged.push(item);
+                seen.set(key, finalItem);
+                merged.push(finalItem);
             });
+
+            // Masukkan barang baru dari StockPack yang belum ada di katalog Invoice
+            spProducts.forEach(spP => {
+                if (!spP) return;
+                const spId = String(spP.id || '').trim();
+                if (spId && seenSpIds.has(spId)) return;
+                const spName = String(spP.name || spP.nama || '').trim();
+                if (!spName) return;
+                const spSpec = String(spP.size || spP.spec || '').trim();
+                const spCode = String(spP.code || '').trim();
+                const spNotes = String(spP.notes || '').trim();
+                const key = spName.toLowerCase() + '|' + spSpec.toLowerCase() + '|' + spCode.toLowerCase() + '|' + spNotes.toLowerCase();
+                if (seen.has(key)) return;
+                const spStdKg = Number(spP.stdKg || spP.mcNet || 0);
+                const added = {
+                    id: spId || ('sp_' + key),
+                    stockpackId: spId || undefined,
+                    code: spCode,
+                    name: spName,
+                    spec: spSpec,
+                    unit: spP.unit || 'MC',
+                    mcNet: spStdKg,
+                    stdKg: spStdKg,
+                    notes: spNotes,
+                    price: 0,
+                    currency: 'IDR'
+                };
+                seen.set(key, added);
+                merged.push(added);
+            });
+
             return merged;
         }
 
@@ -7076,11 +7160,18 @@
             } catch (_) {}
 
             // Sinkronisasi: terima permintaan hapus/buka invoice dan pembaruan katalog dari Portal / StockPack
+            const refreshInvoiceCatalogFromStockPack = () => {
+                if (typeof populateStockOwnerDropdown === 'function') populateStockOwnerDropdown();
+                if (typeof updateProductBadge === 'function') updateProductBadge();
+                if (typeof populateProductCatalogDropdown === 'function') populateProductCatalogDropdown();
+                if (typeof renderProductsTable === 'function') renderProductsTable();
+            };
+
             if (window.MJMBridge && typeof window.MJMBridge.on === 'function') {
                 window.MJMBridge.on(async (msg) => {
                     if (!msg) return;
                     if (msg.type === 'CATALOG_SYNCED') {
-                        populateStockOwnerDropdown();
+                        refreshInvoiceCatalogFromStockPack();
                         return;
                     }
                     if (msg.type === 'OPEN_INVOICE' && msg.payload && msg.payload.invNumber) {
@@ -7106,6 +7197,13 @@
                     }
                 });
             }
+
+            // Sinkronisasi lintas tab/iframe saat StockPack memperbarui localStorage stokpack_inventory_v1
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'stokpack_inventory_v1') {
+                    refreshInvoiceCatalogFromStockPack();
+                }
+            });
             if (window.__MJM_VERIFY_MODE__) {
                 if (typeof window.renderVerifyScreen === 'function') window.renderVerifyScreen();
                 return;

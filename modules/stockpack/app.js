@@ -5830,6 +5830,9 @@
             }
           }
           saveState();
+          if (window.MJMBridge && typeof window.MJMBridge.emit === 'function') {
+            window.MJMBridge.emit('CATALOG_SYNCED', { source: 'stockpack_product' }, 'stockpack');
+          }
           closeModal('productModal');
           renderAll();
         });
@@ -6350,6 +6353,9 @@
             askConfirm('Hapus Master Barang', `Hapus barang "${prd.name}${prd.size ? ' (' + prd.size + ')' : ''}"${prd.code ? ` (${prd.code})` : ''}?`, () => {
               state.products = state.products.filter(p => p.id !== id);
               saveState();
+              if (window.MJMBridge && typeof window.MJMBridge.emit === 'function') {
+                window.MJMBridge.emit('CATALOG_SYNCED', { source: 'stockpack_product_delete' }, 'stockpack');
+              }
               renderAll();
               showToast(`Barang "${prd.name}${prd.size ? ' (' + prd.size + ')' : ''}" dihapus.`);
             });
