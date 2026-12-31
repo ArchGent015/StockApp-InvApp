@@ -3667,56 +3667,54 @@
                 const sp = JSON.parse(raw);
                 if (!sp || !Array.isArray(sp.packings)) return null;
 
-                const norm = s => String(s || '').trim().toLowerCase();
-                const tName = norm(prod.name);
-                const tSpec = norm(prod.spec || prod.size || '');
-                const tCode = norm(prod.code || prod.sku || '');
-                if (!tName && !tCode) return null;
+                const normKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                const tName = normKey(prod.name || prod.nama);
+                const tSpec = normKey(prod.spec || prod.size || '');
+                if (!tName) return null;
 
                 const packingMap = {};
                 let inMc = 0, inKg = 0, outMc = 0, outKg = 0, matched = false;
 
-                const isMatch = (name, size, code) => {
-                    const nName = norm(name);
-                    const nSize = norm(size);
-                    const nCode = norm(code === '-' ? '' : code);
-                    if (tSpec) {
-                        if (tName && nName === tName && nSize === tSpec) return true;
-                        if (tCode && nCode && nCode === tCode && nSize === tSpec) return true;
-                        return false;
-                    }
-                    if (tName && nName === tName) return true;
-                    if (tCode && nCode && nCode === tCode) return true;
-                    return false;
+                const isMatch = (name, size) => {
+                    const nName = normKey(name);
+                    const nSize = normKey(size);
+                    if (!nName || nName !== tName) return false;
+                    // Wajib cocokkan size secara exact (termasuk size kosong "") agar tidak menggabungkan semua size!
+                    return nSize === tSpec;
                 };
 
                 sp.packings.forEach(pk => {
                     if (!pk) return;
                     if (pk.id) packingMap[pk.id] = pk;
                     if (pk.archived) return;
-                    if (isMatch(pk.product, pk.size, pk.productCode)) {
+                    if (isMatch(pk.product || pk.name || pk.nama, pk.size || pk.ukuran)) {
                         matched = true;
-                        inMc += Number(pk.cartons) || 0;
-                        inKg += Number(pk.totalKg) || 0;
+                        const c = Number(pk.cartons != null ? pk.cartons : (pk.qty || 0)) || 0;
+                        const kg = Number(pk.totalKg != null ? pk.totalKg : (c * Number(pk.kgPerCarton || 0))) || 0;
+                        inMc += c;
+                        inKg += kg;
                     }
                 });
 
                 (Array.isArray(sp.outbounds) ? sp.outbounds : []).forEach(o => {
                     if (!o || o.archived) return;
                     const pk = o.packingId ? packingMap[o.packingId] : null;
-                    const oName = o.product || (pk ? pk.product : '');
-                    const oSize = (o.size !== undefined && o.size !== null) ? o.size : (pk ? pk.size : '');
-                    const oCode = o.productCode || (pk ? pk.productCode : '');
-                    if (isMatch(oName, oSize, oCode)) {
-                        outMc += Number(o.cartons) || 0;
-                        outKg += Number(o.kg) || 0;
+                    const oName = o.product || o.name || o.nama || (pk ? (pk.product || pk.name || pk.nama) : '');
+                    const oSize = (o.size !== undefined && o.size !== null) ? o.size : (pk ? (pk.size || pk.ukuran || '') : '');
+                    if (isMatch(oName, oSize)) {
+                        const c = Number(o.cartons != null ? o.cartons : (o.qty || 0)) || 0;
+                        const kg = Number(o.kg != null ? o.kg : (c * Number(o.kgPerCarton || 0))) || 0;
+                        outMc += c;
+                        outKg += kg;
                     }
                 });
 
                 if (!matched) return null;
+                const remMc = Math.max(0, Math.round((inMc - outMc) * 100) / 100);
+                const remKg = Math.max(0, Math.round((inKg - outKg) * 100) / 100);
                 return {
-                    remMc: Math.max(0, inMc - outMc),
-                    remKg: Math.max(0, Math.round((inKg - outKg) * 100) / 100)
+                    remMc: Math.abs(remMc) < 0.05 ? 0 : remMc,
+                    remKg: Math.abs(remKg) < 0.05 ? 0 : remKg
                 };
             } catch (e) {
                 return null;
@@ -3839,29 +3837,36 @@
                                 if (!(n in unitMap)) unitMap[n] = unit;
                             }
                         });
+                        const packingMap = {};
                         const ensure = (key, unit) => {
                             if (!spStockMap[key]) spStockMap[key] = { stock: 0, kg: 0, unit: unit || 'MC' };
                             return spStockMap[key];
                         };
                         (sp.packings || []).forEach(pk => {
+                            if (!pk) return;
+                            if (pk.id) packingMap[pk.id] = pk;
+                            if (pk.archived) return;
                             const n = normKey(pk.product || pk.name || pk.nama);
                             const s = normKey(pk.size || pk.ukuran);
                             if (!n) return;
                             const u = unitMap[n + '|' + s] || unitMap[n] || 'MC';
-                            const c = Number(pk.cartons != null ? pk.cartons : (pk.qty || 0));
-                            const kg = Number(pk.totalKg || (c * Number(pk.kgPerCarton || 0)) || 0);
+                            const c = Number(pk.cartons != null ? pk.cartons : (pk.qty || 0)) || 0;
+                            const kg = Number(pk.totalKg != null ? pk.totalKg : (c * Number(pk.kgPerCarton || 0))) || 0;
                             const exact = ensure(n + '|' + s, u);
                             exact.stock += c; exact.kg += kg;
                             const byName = ensure(n, u);
                             byName.stock += c; byName.kg += kg;
                         });
                         (sp.outbounds || []).forEach(ob => {
-                            const n = normKey(ob.product || ob.name || ob.nama);
-                            const s = normKey(ob.size || ob.ukuran);
+                            if (!ob || ob.archived) return;
+                            const pk = ob.packingId ? packingMap[ob.packingId] : null;
+                            const n = normKey(ob.product || ob.name || ob.nama || (pk ? (pk.product || pk.name || pk.nama) : ''));
+                            const rawSize = (ob.size !== undefined && ob.size !== null) ? ob.size : (pk ? (pk.size || pk.ukuran || '') : '');
+                            const s = normKey(rawSize);
                             if (!n) return;
                             const u = unitMap[n + '|' + s] || unitMap[n] || 'MC';
-                            const c = Number(ob.cartons != null ? ob.cartons : (ob.qty || 0));
-                            const kg = Number(ob.kg || (c * Number(ob.kgPerCarton || 0)) || 0);
+                            const c = Number(ob.cartons != null ? ob.cartons : (ob.qty || 0)) || 0;
+                            const kg = Number(ob.kg != null ? ob.kg : (c * Number(ob.kgPerCarton || 0))) || 0;
                             const exact = ensure(n + '|' + s, u);
                             exact.stock -= c; exact.kg -= kg;
                             const byName = ensure(n, u);
