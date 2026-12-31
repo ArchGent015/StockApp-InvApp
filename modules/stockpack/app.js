@@ -4981,8 +4981,9 @@
                   ? `
                         <colgroup>
                           <col style="width: 5%;">
-                          <col style="width: 29%;">
-                          <col style="width: 12%;">
+                          <col style="width: 9%;">
+                          <col style="width: 22%;">
+                          <col style="width: 10%;">
                           <col style="width: 8%;">
                           <col style="width: 10%;">
                           <col style="width: 8%;">
@@ -4992,8 +4993,9 @@
                         </colgroup>`
                   : `
                         <colgroup>
-                          <col style="width: 6%;">
-                          <col style="width: 40%;">
+                          <col style="width: 5%;">
+                          <col style="width: 11%;">
+                          <col style="width: 30%;">
                           <col style="width: 15%;">
                           <col style="width: 13%;">
                           <col style="width: 13%;">
@@ -5014,6 +5016,76 @@
                             <th class="text-center">KG</th>
                             <th class="text-center">KG</th>`;
 
+                const groupedBodiesHtml = (() => {
+                  const getCk = (r) => {
+                    const c = String(r.code || '').trim().toUpperCase();
+                    return (c && c !== '-') ? c : '';
+                  };
+                  const codeCounts = {};
+                  rows.forEach(r => {
+                    const ck = getCk(r);
+                    if (ck) codeCounts[ck] = (codeCounts[ck] || 0) + 1;
+                  });
+                  const showCodeSubtotals = Object.values(codeCounts).some(n => n > 1);
+                  let grpItems = [];
+                  let groupNo = 0;
+                  const tbodies = [];
+                  const flushGroup = (ck) => {
+                    if (grpItems.length === 0) return;
+                    groupNo += 1;
+                    const gSpan = grpItems.length;
+                    const grpInMc = grpItems.reduce((s, it) => s + it.inMc, 0);
+                    const grpInKg = Math.round(grpItems.reduce((s, it) => s + it.inKg, 0) * 100) / 100;
+                    const grpOutMc = grpItems.reduce((s, it) => s + it.outMc, 0);
+                    const grpOutKg = Math.round(grpItems.reduce((s, it) => s + it.outKg, 0) * 100) / 100;
+                    const grpRemMc = grpItems.reduce((s, it) => s + it.remMc, 0);
+                    const grpRemKg = Math.round(grpItems.reduce((s, it) => s + it.remKg, 0) * 100) / 100;
+                    const uniqueNames = new Set(grpItems.map(it => String(it.product || '').trim().toUpperCase()));
+                    const mergeName = uniqueNames.size === 1;
+                    const codeLabel = grpItems[0].code && grpItems[0].code !== '-' ? grpItems[0].code : '-';
+                    const rowsHtml = grpItems.map((r, i) => {
+                      const mergedCols = i === 0 ? `
+                              <td rowspan="${gSpan}" class="text-center tabular-nums font-semibold text-slate-600 align-middle">${groupNo}</td>
+                              <td rowspan="${gSpan}" class="text-center whitespace-nowrap font-semibold text-sky-700 align-middle">${esc(codeLabel)}</td>` : '';
+                      const nameCol = mergeName
+                        ? (i === 0 ? `<td rowspan="${gSpan}" class="font-semibold text-slate-900 align-middle">${esc(r.product)}</td>` : '')
+                        : `<td class="font-semibold text-slate-900">${esc(r.product)}</td>`;
+                      return `
+                            <tr>${mergedCols}
+                              ${nameCol}
+                              <td class="text-center whitespace-nowrap">${esc(r.size)}</td>
+                              ${hasUnitCols ? `<td class="text-right tabular-nums">${fmtInt(r.inMc)}</td>` : ''}
+                              <td class="text-right tabular-nums">${fmtKg(r.inKg)}</td>
+                              ${hasUnitCols ? `<td class="text-right tabular-nums text-amber-800">${fmtInt(r.outMc)}</td>` : ''}
+                              <td class="text-right tabular-nums text-amber-800">${fmtKg(r.outKg)}</td>
+                              ${hasUnitCols ? `<td class="text-right tabular-nums font-semibold text-sky-900">${fmtInt(r.remMc)}</td>` : ''}
+                              <td class="text-right tabular-nums font-bold text-sky-900">${fmtKg(r.remKg)}</td>
+                            </tr>`;
+                    }).join('');
+                    const subHtml = (showCodeSubtotals && ck) ? `
+                            <tr class="code-subtotal-row">
+                              <td colspan="4" class="text-right font-extrabold">TOTAL ${esc(ck)}</td>
+                              ${hasUnitCols ? `<td class="text-right tabular-nums font-extrabold">${fmtInt(grpInMc)}</td>` : ''}
+                              <td class="text-right tabular-nums font-extrabold">${fmtKg(grpInKg)}</td>
+                              ${hasUnitCols ? `<td class="text-right tabular-nums font-extrabold">${fmtInt(grpOutMc)}</td>` : ''}
+                              <td class="text-right tabular-nums font-extrabold">${fmtKg(grpOutKg)}</td>
+                              ${hasUnitCols ? `<td class="text-right tabular-nums font-extrabold">${fmtInt(grpRemMc)}</td>` : ''}
+                              <td class="text-right tabular-nums font-extrabold">${fmtKg(grpRemKg)}</td>
+                            </tr>` : '';
+                    tbodies.push(`<tbody class="code-group-tbody">${rowsHtml}${subHtml}</tbody>`);
+                    grpItems = [];
+                  };
+                  rows.forEach((r, idx) => {
+                    const ck = getCk(r);
+                    const nextCk = idx + 1 < rows.length ? getCk(rows[idx + 1]) : null;
+                    grpItems.push(r);
+                    if (nextCk !== ck || !ck) {
+                      flushGroup(ck);
+                    }
+                  });
+                  return tbodies.join('');
+                })();
+
                 return `
                   <div class="print-section-block">
                     ${renderOwnerBanner(o.name, o.color)}
@@ -5023,8 +5095,9 @@
                         <thead>
                           <tr>
                             <th rowspan="2" class="text-center">No</th>
+                            <th rowspan="2" class="text-center">Kode</th>
                             <th rowspan="2" class="text-center">Jenis Ikan</th>
-                            <th rowspan="2" class="text-center">Size</th>
+                            <th rowspan="2" class="text-center">Size / Grade</th>
                             <th colspan="${span}" class="text-center">Stok Masuk</th>
                             <th colspan="${span}" class="text-center">Stok Keluar</th>
                             <th colspan="${span}" class="text-center">Sisa Stok</th>
@@ -5033,24 +5106,10 @@
                             ${subHdrHtml}
                           </tr>
                         </thead>
-                        <tbody>
-                          ${rows.map((r, idx) => `
-                            <tr>
-                              <td class="text-center tabular-nums text-slate-600">${idx + 1}</td>
-                              <td class="font-semibold text-slate-900">${esc(r.product)} <span class="text-sky-700 whitespace-nowrap ml-1">${esc(r.code)}</span></td>
-                              <td class="text-center whitespace-nowrap">${esc(r.size)}</td>
-                              ${hasUnitCols ? `<td class="text-right tabular-nums">${fmtInt(r.inMc)}</td>` : ''}
-                              <td class="text-right tabular-nums">${fmtKg(r.inKg)}</td>
-                              ${hasUnitCols ? `<td class="text-right tabular-nums text-amber-800">${fmtInt(r.outMc)}</td>` : ''}
-                              <td class="text-right tabular-nums text-amber-800">${fmtKg(r.outKg)}</td>
-                              ${hasUnitCols ? `<td class="text-right tabular-nums font-semibold text-sky-900">${fmtInt(r.remMc)}</td>` : ''}
-                              <td class="text-right tabular-nums font-bold text-sky-900">${fmtKg(r.remKg)}</td>
-                            </tr>
-                          `).join('')}
-                        </tbody>
+                        ${groupedBodiesHtml}
                         <tfoot>
                           <tr>
-                            <td colspan="3" class="text-right">TOTAL (${esc(o.name)})</td>
+                            <td colspan="4" class="text-right">TOTAL (${esc(o.name)})</td>
                             ${hasUnitCols ? `<td class="text-right tabular-nums">${fmtInt(sInMc)}</td>` : ''}
                             <td class="text-right tabular-nums">${fmtKg(sInKg)}</td>
                             ${hasUnitCols ? `<td class="text-right tabular-nums">${fmtInt(sOutMc)}</td>` : ''}
