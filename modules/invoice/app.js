@@ -630,6 +630,103 @@
             });
         }
 
+        // Evaluator rumus ala Excel (aman tanpa eval): mendukung =7+7+8+9+4, +, -, *, /, (, ), koma desimal
+        function evalMathFormula(raw) {
+            if (typeof raw !== 'string') return null;
+            let s = raw.trim();
+            if (!s) return null;
+            const hasLeadingEq = s.startsWith('=');
+            if (hasLeadingEq) s = s.slice(1).trim();
+            if (!hasLeadingEq && !/[+\-*/×÷x()]/.test(s.replace(/^-/, ''))) return null;
+            s = s.replace(/\s+/g, '')
+                .replace(/×/g, '*')
+                .replace(/÷/g, '/')
+                .replace(/(\d)[xX](?=\d|\()/g, '$1*')
+                .replace(/,/g, '.');
+            if (!s || /[^0-9.+\-*/()]/.test(s)) return null;
+            let i = 0;
+            function parseExpr() {
+                let val = parseTerm();
+                while (i < s.length && (s[i] === '+' || s[i] === '-')) {
+                    const op = s[i++];
+                    const right = parseTerm();
+                    val = op === '+' ? val + right : val - right;
+                }
+                return val;
+            }
+            function parseTerm() {
+                let val = parseFactor();
+                while (i < s.length && (s[i] === '*' || s[i] === '/')) {
+                    const op = s[i++];
+                    const right = parseFactor();
+                    if (op === '/') {
+                        if (right === 0) throw new Error('div0');
+                        val = val / right;
+                    } else {
+                        val = val * right;
+                    }
+                }
+                return val;
+            }
+            function parseFactor() {
+                if (i < s.length && (s[i] === '+' || s[i] === '-')) {
+                    const op = s[i++];
+                    const f = parseFactor();
+                    return op === '-' ? -f : f;
+                }
+                if (s[i] === '(') {
+                    i++;
+                    const val = parseExpr();
+                    if (s[i] !== ')') throw new Error('paren');
+                    i++;
+                    return val;
+                }
+                const start = i;
+                let dotCount = 0;
+                while (i < s.length && (/[0-9]/.test(s[i]) || (s[i] === '.' && ++dotCount <= 1))) i++;
+                if (start === i) throw new Error('num');
+                return parseFloat(s.slice(start, i));
+            }
+            try {
+                const result = parseExpr();
+                if (i !== s.length || !Number.isFinite(result)) return null;
+                const rounded = Math.round(result * 10000) / 10000;
+                return Object.is(rounded, -0) ? 0 : rounded;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function handleFormulaVariantInput(el, pIdx, vIdx, field) {
+            if (!el) return;
+            const raw = String(el.value || '');
+            // Jangan hapus teks rumus saat user masih mengetik (=7+7+...)
+            if (raw.trim().startsWith('=') || /[+\-*/×÷()]/.test(raw.trim().replace(/^-/, ''))) {
+                resizeTableInput(el, field === 'manualNetWeight' || field === 'grossWeight' ? 5 : 4);
+                return;
+            }
+            resizeTableInput(el, field === 'manualNetWeight' || field === 'grossWeight' ? 5 : 4);
+            updateVariant(pIdx, vIdx, field, raw);
+        }
+
+        function commitFormulaVariantInput(el, pIdx, vIdx, field) {
+            if (!el) return;
+            const val = evalMathFormula(el.value);
+            if (val !== null) {
+                el.value = String(val);
+                resizeTableInput(el, field === 'manualNetWeight' || field === 'grossWeight' ? 5 : 4);
+                updateVariant(pIdx, vIdx, field, String(val));
+            }
+        }
+
+        function handleFormulaKeydown(ev, pIdx, vIdx, field) {
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                commitFormulaVariantInput(ev.target, pIdx, vIdx, field);
+                ev.target.blur();
+            }
+        }
+
         function calculateVariantEffectiveWeight(variant) {
             const qty = Number(variant.qty) || 0;
             const showNetWeight = document.getElementById('toggle-netweight') ? document.getElementById('toggle-netweight').checked : true;
@@ -2456,7 +2553,7 @@
                             <div class="print-mirror-text hidden text-slate-700 text-center whitespace-pre-wrap">${escapeHtml(variant.spec)}</div>
                         </td>
                         <td style="${qtyDisplayStyle}" class="col-qty col-equal-spec-group ${showQty ? '' : 'hidden'} py-1 px-1.5 text-center border border-slate-300 align-middle whitespace-nowrap">
-                            <input type="number" value="${displayQty}" placeholder="-" min="0" step="any" oninput="resizeTableInput(this, 4); updateVariant(${pIdx}, ${vIdx}, 'qty', this.value)" style="width: ${qtyLen}ch;" class="no-print table-field-input min-w-[4ch] max-w-[14ch] px-1.5 py-1 text-center font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400">
+                            <input type="text" inputmode="decimal" value="${displayQty}" placeholder="-" title="Bisa pakai rumus, cth: =7+7+8+9+4" oninput="handleFormulaVariantInput(this, ${pIdx}, ${vIdx}, 'qty')" onblur="commitFormulaVariantInput(this, ${pIdx}, ${vIdx}, 'qty')" onkeydown="handleFormulaKeydown(event, ${pIdx}, ${vIdx}, 'qty')" style="width: ${qtyLen}ch;" class="no-print table-field-input min-w-[4ch] max-w-[14ch] px-1.5 py-1 text-center font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400">
                             <div class="print-mirror-text hidden text-center font-semibold text-slate-900 whitespace-nowrap">${qtyVal > 0 ? qtyVal.toLocaleString('id-ID') : '-'}</div>
                         </td>
                         <td style="${unitDisplayStyle}" class="col-unit col-equal-spec-group ${showUnit ? '' : 'hidden'} py-1 px-1.5 text-center border border-slate-300 align-middle whitespace-nowrap">
@@ -2468,14 +2565,14 @@
                         <td style="${netDisplayStyle}" class="col-net col-equal-spec-group py-1 px-1.5 text-center border border-slate-300 align-middle whitespace-nowrap">
                             ${(variant.unit === 'Kg' || variant.unit === 'Ton' || variant.unit === 'Ekor')
                                 ? `<span class="no-print text-slate-400 text-[10.5px]">-</span><div class="print-mirror-text hidden text-center text-slate-400">-</div>`
-                                : `<input type="number" value="${displayNet}" placeholder="-" min="0" step="any" oninput="resizeTableInput(this, 4); updateVariant(${pIdx}, ${vIdx}, 'mcNet', this.value)" style="width: ${netLen}ch;" class="no-print table-field-input min-w-[4ch] max-w-[12ch] px-1.5 py-1 text-center text-slate-700 placeholder:text-slate-400">
+                                : `<input type="text" inputmode="decimal" value="${displayNet}" placeholder="-" title="Bisa pakai rumus, cth: =10*2" oninput="handleFormulaVariantInput(this, ${pIdx}, ${vIdx}, 'mcNet')" onblur="commitFormulaVariantInput(this, ${pIdx}, ${vIdx}, 'mcNet')" onkeydown="handleFormulaKeydown(event, ${pIdx}, ${vIdx}, 'mcNet')" style="width: ${netLen}ch;" class="no-print table-field-input min-w-[4ch] max-w-[12ch] px-1.5 py-1 text-center text-slate-700 placeholder:text-slate-400">
                                    <div class="print-mirror-text hidden text-center text-slate-700 whitespace-nowrap">${netVal > 0 ? formatWeightNumber(netVal) : '-'}</div>`
                             }
                         </td>
                         <td id="row-netweight-${pIdx}-${vIdx}" style="${netWeightDisplayStyle}" class="col-netweight py-1 px-2 text-center font-medium text-slate-700 border border-slate-300 align-middle whitespace-nowrap">
                             ${(!showNet || variant.manualNetWeightEdited || variant.unit === 'Kg' || variant.unit === 'Ton' || variant.unit === 'Ekor')
                                 ? `<div class="no-print inline-flex items-center justify-center gap-1">
-                                       <input type="number" value="${displayManualNetWeight}" placeholder="0" min="0" step="any" oninput="resizeTableInput(this, 5); updateVariant(${pIdx}, ${vIdx}, 'manualNetWeight', this.value)" style="width: ${manualNwLen}ch;" class="table-field-input min-w-[5ch] max-w-[14ch] px-1.5 py-1 text-center font-medium text-slate-800 placeholder:text-slate-300">
+                                       <input type="text" inputmode="decimal" value="${displayManualNetWeight}" placeholder="0" title="Bisa pakai rumus, cth: =7+7+8+9+4" oninput="handleFormulaVariantInput(this, ${pIdx}, ${vIdx}, 'manualNetWeight')" onblur="commitFormulaVariantInput(this, ${pIdx}, ${vIdx}, 'manualNetWeight')" onkeydown="handleFormulaKeydown(event, ${pIdx}, ${vIdx}, 'manualNetWeight')" style="width: ${manualNwLen}ch;" class="table-field-input min-w-[5ch] max-w-[14ch] px-1.5 py-1 text-center font-medium text-slate-800 placeholder:text-slate-300">
                                        <span class="text-slate-600">${variant.unit === 'Ekor' ? 'Ekor' : 'Kg'}</span>
                                    </div>
                                    <div class="print-mirror-text hidden text-center font-medium text-slate-700 whitespace-nowrap">${variant.unit === 'Ekor' ? `${formatWeightNumber(rowWeight)} Ekor` : `${formatWeightNumber(rowWeight)} Kg`}</div>`
@@ -2484,7 +2581,7 @@
                         </td>
                         <td id="row-grossweight-${pIdx}-${vIdx}" style="${grossWeightDisplayStyle}" class="col-grossweight ${showGrossWeight ? '' : 'hidden'} py-1 px-2 text-right font-medium text-slate-700 border border-slate-300 align-middle whitespace-nowrap">
                             <div class="no-print flex items-center justify-end gap-1 w-full">
-                                <input type="number" value="${displayGross}" placeholder="0" min="0" step="any" oninput="resizeTableInput(this, 5); updateVariant(${pIdx}, ${vIdx}, 'grossWeight', this.value)" style="width: ${grossLen}ch;" class="table-field-input min-w-[5ch] max-w-[14ch] px-1.5 py-1 text-right font-medium text-slate-800 placeholder:text-slate-300">
+                                <input type="text" inputmode="decimal" value="${displayGross}" placeholder="0" title="Bisa pakai rumus, cth: =7+7+8+9+4" oninput="handleFormulaVariantInput(this, ${pIdx}, ${vIdx}, 'grossWeight')" onblur="commitFormulaVariantInput(this, ${pIdx}, ${vIdx}, 'grossWeight')" onkeydown="handleFormulaKeydown(event, ${pIdx}, ${vIdx}, 'grossWeight')" style="width: ${grossLen}ch;" class="table-field-input min-w-[5ch] max-w-[14ch] px-1.5 py-1 text-right font-medium text-slate-800 placeholder:text-slate-300">
                                 <span class="text-slate-600 shrink-0">${variant.unit === 'Ekor' ? 'Ekor' : 'Kg'}</span>
                             </div>
                             <div class="print-mirror-text hidden text-right font-medium text-slate-700 whitespace-nowrap">${variant.unit === 'Ekor' ? `${formatWeightNumber(grossVal)} Ekor` : `${formatWeightNumber(grossVal)} Kg`}</div>

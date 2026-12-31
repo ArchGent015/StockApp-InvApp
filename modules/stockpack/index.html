@@ -1160,10 +1160,22 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-              <div class="relative flex-1 min-w-[180px] lg:w-56">
+              <div class="relative flex-1 min-w-[160px] lg:w-48">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input id="masterProductSearch" type="text" placeholder="Cari kode, nama, size..." class="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition" />
               </div>
+              <select id="masterProductSort" title="Urutkan Master Barang" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition shrink-0">
+                <option value="name_asc" selected>Nama A → Z</option>
+                <option value="name_desc">Nama Z → A</option>
+                <option value="code_asc">Kode A → Z</option>
+                <option value="stock_desc">Stok Terbanyak</option>
+                <option value="stock_asc">Stok Tersedikit</option>
+              </select>
+              <select id="masterProductStockFilter" title="Filter Status Stok" class="h-10 px-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition shrink-0">
+                <option value="all" selected>Semua Stok</option>
+                <option value="in_stock">Ada Stok (&gt; 0)</option>
+                <option value="empty">Stok 0</option>
+              </select>
               <button type="button" id="downloadProductCsvTemplateBtn" title="Unduh template CSV jenis barang" class="inline-flex items-center justify-center gap-1.5 px-3 h-10 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition shrink-0 whitespace-nowrap">
                 <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
                 <span class="hidden sm:inline">Template CSV</span>
@@ -1789,6 +1801,6 @@ service cloud.firestore {
   <div id="toastContainer" class="fixed bottom-24 lg:bottom-6 left-3 right-3 sm:left-auto sm:right-6 sm:max-w-sm z-[100] flex flex-col gap-2 no-print pointer-events-none"></div>
 
   <script src="../../js/integration-bridge.js"></script>
-  <script src="app.js?v=20261230j"></script>
+  <script src="app.js?v=20261231c"></script>
 </body>
 </html>

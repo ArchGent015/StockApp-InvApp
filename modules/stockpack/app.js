@@ -62,6 +62,81 @@
       function fmtInt(val) {
         return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(val) || 0);
       }
+      // Evaluator rumus ala Excel (aman tanpa eval): mendukung =7+7+8+9+4, +, -, *, /, (, ), koma desimal
+      function evalMathFormula(raw) {
+        if (typeof raw !== 'string') return null;
+        let s = raw.trim();
+        if (!s) return null;
+        const hasLeadingEq = s.startsWith('=');
+        if (hasLeadingEq) s = s.slice(1).trim();
+        // Abaikan jika hanya angka biasa tanpa operator & tanpa awalan '='
+        if (!hasLeadingEq && !/[+\-*/×÷x()]/.test(s.replace(/^-/, ''))) return null;
+        s = s.replace(/\s+/g, '')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/(\d)[xX](?=\d|\()/g, '$1*')
+          .replace(/,/g, '.');
+        if (!s || /[^0-9.+\-*/()]/.test(s)) return null;
+        let i = 0;
+        function parseExpr() {
+          let val = parseTerm();
+          while (i < s.length && (s[i] === '+' || s[i] === '-')) {
+            const op = s[i++];
+            const right = parseTerm();
+            val = op === '+' ? val + right : val - right;
+          }
+          return val;
+        }
+        function parseTerm() {
+          let val = parseFactor();
+          while (i < s.length && (s[i] === '*' || s[i] === '/')) {
+            const op = s[i++];
+            const right = parseFactor();
+            if (op === '/') {
+              if (right === 0) throw new Error('div0');
+              val = val / right;
+            } else {
+              val = val * right;
+            }
+          }
+          return val;
+        }
+        function parseFactor() {
+          if (i < s.length && (s[i] === '+' || s[i] === '-')) {
+            const op = s[i++];
+            const f = parseFactor();
+            return op === '-' ? -f : f;
+          }
+          if (s[i] === '(') {
+            i++;
+            const val = parseExpr();
+            if (s[i] !== ')') throw new Error('paren');
+            i++;
+            return val;
+          }
+          const start = i;
+          let dotCount = 0;
+          while (i < s.length && (/[0-9]/.test(s[i]) || (s[i] === '.' && ++dotCount <= 1))) i++;
+          if (start === i) throw new Error('num');
+          return parseFloat(s.slice(start, i));
+        }
+        try {
+          const result = parseExpr();
+          if (i !== s.length || !Number.isFinite(result)) return null;
+          const rounded = Math.round(result * 10000) / 10000;
+          return Object.is(rounded, -0) ? 0 : rounded;
+        } catch (err) {
+          return null;
+        }
+      }
+      function applyFormulaToInput(el) {
+        if (!el || !el.matches('input[data-formula="1"]')) return false;
+        const val = evalMathFormula(el.value);
+        if (val === null) return false;
+        el.value = String(val);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      }
       function todayISO() {
         const d = new Date();
         const off = d.getTimezoneOffset();
@@ -2521,47 +2596,70 @@
 
         // Master Barang table & mobile cards
         const pq = (document.getElementById('masterProductSearch').value || '').trim().toLowerCase();
+        const sortMode = document.getElementById('masterProductSort')?.value || 'name_asc';
+        const stockFilter = document.getElementById('masterProductStockFilter')?.value || 'all';
         const pRows = products.filter(p => {
           if (!pq) return true;
           return `${p.code || ''} ${p.name || ''} ${p.size || ''} ${p.unit || ''} ${p.notes || ''}`.toLowerCase().includes(pq);
-        }).sort((a, b) =>
-          String(a.code || '').localeCompare(String(b.code || '')) ||
-          String(a.name || '').localeCompare(String(b.name || '')) ||
-          String(a.size || '').localeCompare(String(b.size || ''))
-        );
+        });
 
         const pBody = document.getElementById('masterProductTableBody');
         const pMobile = document.getElementById('masterProductMobileList');
-        if (pRows.length === 0) {
+        const cmpNat = (a, b) => String(a || '').localeCompare(String(b || ''), 'id', { sensitivity: 'base', numeric: true });
+        let enriched = pRows.map(p => {
+          let remKg = 0;
+          const pCode = String(p.code || '').trim().toUpperCase();
+          const pName = String(p.name || '').trim().toLowerCase();
+          const pSize = String(p.size || '').trim().toLowerCase();
+          const multiSizeCount = pCode ? (codeCountMap[pCode] || 1) : (noCodeNameCountMap[pName] || 1);
+          state.packings.forEach(pk => {
+            const pkCode = getProductCode(pk).toUpperCase();
+            const pkName = String(pk.product || '').trim().toLowerCase();
+            const pkSize = String(pk.size || '').trim().toLowerCase();
+            const matchByCode = pCode && pkCode === pCode && (!pSize || pkSize === pSize);
+            const matchByName = !pCode && pName && pkName === pName && (!pSize || pkSize === pSize);
+            if (matchByCode || matchByName) {
+              remKg += getPackingBalance(pk.id).remKg;
+            }
+          });
+          return { p, remKg, multiSizeCount };
+        });
+
+        if (stockFilter === 'in_stock') {
+          enriched = enriched.filter(x => x.remKg > 0.001);
+        } else if (stockFilter === 'empty') {
+          enriched = enriched.filter(x => x.remKg <= 0.001);
+        }
+
+        enriched.sort((a, b) => {
+          if (sortMode === 'name_desc') {
+            return cmpNat(b.p.name, a.p.name) || cmpNat(a.p.size, b.p.size) || cmpNat(a.p.code, b.p.code) || cmpNat(a.p.notes, b.p.notes);
+          }
+          if (sortMode === 'code_asc') {
+            return cmpNat(a.p.code, b.p.code) || cmpNat(a.p.name, b.p.name) || cmpNat(a.p.size, b.p.size) || cmpNat(a.p.notes, b.p.notes);
+          }
+          if (sortMode === 'stock_desc') {
+            return (b.remKg - a.remKg) || cmpNat(a.p.name, b.p.name) || cmpNat(a.p.size, b.p.size);
+          }
+          if (sortMode === 'stock_asc') {
+            return (a.remKg - b.remKg) || cmpNat(a.p.name, b.p.name) || cmpNat(a.p.size, b.p.size);
+          }
+          // Default: Nama A -> Z, lalu Size, Kode, Keterangan
+          return cmpNat(a.p.name, b.p.name) || cmpNat(a.p.size, b.p.size) || cmpNat(a.p.code, b.p.code) || cmpNat(a.p.notes, b.p.notes);
+        });
+
+        if (enriched.length === 0) {
           const emptyHtml = `
             <div class="flex flex-col items-center justify-center py-10 px-4 text-center">
               <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-2.5">
                 <i data-lucide="fish" class="w-5 h-5"></i>
               </div>
               <p class="text-xs font-semibold text-slate-600">Belum ada data master barang yang cocok.</p>
-              <p class="text-[11px] text-slate-400 mt-0.5">Ubah kata kunci pencarian atau tambah barang baru.</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Ubah kata kunci pencarian, filter stok, atau tambah barang baru.</p>
             </div>`;
           pBody.innerHTML = `<tr><td colspan="8">${emptyHtml}</td></tr>`;
           if (pMobile) pMobile.innerHTML = emptyHtml;
         } else {
-          const enriched = pRows.map(p => {
-            let remKg = 0;
-            const pCode = String(p.code || '').trim().toUpperCase();
-            const pName = String(p.name || '').trim().toLowerCase();
-            const pSize = String(p.size || '').trim().toLowerCase();
-            const multiSizeCount = pCode ? (codeCountMap[pCode] || 1) : (noCodeNameCountMap[pName] || 1);
-            state.packings.forEach(pk => {
-              const pkCode = getProductCode(pk).toUpperCase();
-              const pkName = String(pk.product || '').trim().toLowerCase();
-              const pkSize = String(pk.size || '').trim().toLowerCase();
-              const matchByCode = pCode && pkCode === pCode && (!pSize || pkSize === pSize);
-              const matchByName = !pCode && pName && pkName === pName && (!pSize || pkSize === pSize);
-              if (matchByCode || matchByName) {
-                remKg += getPackingBalance(pk.id).remKg;
-              }
-            });
-            return { p, remKg, multiSizeCount };
-          });
 
           pBody.innerHTML = enriched.map(({ p, remKg, multiSizeCount }) => {
             const codeBadge = p.code
@@ -2896,13 +2994,13 @@
             </select>
           </td>
           <td class="px-1.5 py-1.5">
-            <input type="number" min="0" step="1" data-field="cartons" value="${esc(mcVal)}" placeholder="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input type="text" inputmode="decimal" data-formula="1" data-field="cartons" value="${esc(mcVal)}" placeholder="0" title="Bisa pakai rumus, cth: =7+7+8+9+4" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-sky-500 outline-none" />
           </td>
           <td class="px-1.5 py-1.5">
-            <input type="number" min="0" step="0.01" data-field="kgPerCarton" value="${esc(perVal)}" placeholder="10" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-sky-500 outline-none" />
+            <input type="text" inputmode="decimal" data-formula="1" data-field="kgPerCarton" value="${esc(perVal)}" placeholder="10" title="Bisa pakai rumus, cth: =10*2" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-sky-500 outline-none" />
           </td>
           <td class="px-1.5 py-1.5">
-            <input type="number" min="0.01" step="0.01" data-field="totalKg" value="${esc(totalVal)}" placeholder="0" class="w-full rounded-lg border border-emerald-300 bg-emerald-50/40 px-2 py-1.5 text-xs text-right font-semibold text-emerald-900 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <input type="text" inputmode="decimal" data-formula="1" data-field="totalKg" value="${esc(totalVal)}" placeholder="0" title="Bisa pakai rumus, cth: =7+7+8+9+4 atau =12*10" class="w-full rounded-lg border border-emerald-300 bg-emerald-50/40 px-2 py-1.5 text-xs text-right font-semibold text-emerald-900 tabular-nums focus:ring-2 focus:ring-emerald-500 outline-none" />
           </td>
           <td class="px-1.5 py-1.5 text-center whitespace-nowrap">
             <div class="inline-flex items-center gap-0.5">
@@ -3099,13 +3197,13 @@
             <input type="text" data-field="size" value="${esc(sizeVal)}" list="productSizeSuggestions" placeholder="Size/Grade" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none" />
           </td>
           <td class="px-1.5 py-1.5 align-top">
-            <input type="number" min="0" step="1" data-field="cartons" value="${esc(mcVal)}" placeholder="Ops." class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+            <input type="text" inputmode="decimal" data-formula="1" data-field="cartons" value="${esc(mcVal)}" placeholder="Ops." title="Bisa pakai rumus, cth: =7+7+8+9+4" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
           </td>
           <td class="px-1.5 py-1.5 align-top">
-            <input type="number" min="0" step="0.01" data-field="kgPerCarton" value="${esc(perVal)}" placeholder="Ops." class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+            <input type="text" inputmode="decimal" data-formula="1" data-field="kgPerCarton" value="${esc(perVal)}" placeholder="Ops." title="Bisa pakai rumus, cth: =10*2" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-right tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
           </td>
           <td class="px-1.5 py-1.5 align-top">
-            <input type="number" min="0.01" step="0.01" data-field="totalKg" value="${esc(totalVal)}" placeholder="Manual kg" title="Otomatis dari Jml MC × Berat/MC, atau langsung isi manual Total (kg)" class="w-full rounded-lg border border-amber-300 bg-amber-50/40 px-2 py-1.5 text-xs text-right font-semibold text-amber-900 tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
+            <input type="text" inputmode="decimal" data-formula="1" data-field="totalKg" value="${esc(totalVal)}" placeholder="Manual kg" title="Bisa pakai rumus, cth: =7+7+8+9+4 atau =12*10" class="w-full rounded-lg border border-amber-300 bg-amber-50/40 px-2 py-1.5 text-xs text-right font-semibold text-amber-900 tabular-nums focus:ring-2 focus:ring-amber-500 outline-none" />
           </td>
           <td class="px-1.5 py-1.5 text-center whitespace-nowrap align-top">
             <div class="inline-flex items-center gap-0.5">
@@ -3425,6 +3523,23 @@
           }
           sizeDl.innerHTML = [...new Set(sizes)].sort().map(s => `<option value="${esc(s)}"></option>`).join('');
         };
+        // Dukungan rumus ala Excel (=7+7+8+9+4, +, -, *, /, kurung) pada input Packingan & Stok Keluar
+        ['multiPackBody', 'multiOutBody'].forEach(bodyId => {
+          const el = document.getElementById(bodyId);
+          if (!el) return;
+          el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && e.target.matches('input[data-formula="1"]')) {
+              e.preventDefault();
+              applyFormulaToInput(e.target);
+              e.target.blur();
+            }
+          });
+          el.addEventListener('focusout', e => {
+            if (e.target.matches('input[data-formula="1"]')) {
+              applyFormulaToInput(e.target);
+            }
+          });
+        });
         document.getElementById('multiPackBody').addEventListener('focusin', e => {
           if (e.target.dataset.field === 'size') updateDynamicSizeDatalist(e.target.closest('tr'));
         });
@@ -3435,6 +3550,9 @@
           const tr = e.target.closest('tr');
           if (!tr) return;
           const field = e.target.dataset.field;
+          const rawVal = String(e.target.value || '').trim();
+          const isTypingFormula = e.target.matches('input[data-formula="1"]') && (rawVal.startsWith('=') || /[+\-*/×÷()]/.test(rawVal.replace(/^-/, '')));
+          if (isTypingFormula) return;
           const unit = (tr.querySelector('[data-field="unit"]')?.value || 'MC').trim();
           const isMc = unit.toUpperCase() === 'MC';
           if (isMc && (field === 'cartons' || field === 'kgPerCarton')) {
@@ -5582,6 +5700,14 @@
           renderMasterData();
           scheduleLucideIcons();
         });
+        document.getElementById('masterProductSort')?.addEventListener('change', () => {
+          renderMasterData();
+          scheduleLucideIcons();
+        });
+        document.getElementById('masterProductStockFilter')?.addEventListener('change', () => {
+          renderMasterData();
+          scheduleLucideIcons();
+        });
         document.getElementById('masterOwnerSearch').addEventListener('input', () => {
           renderMasterData();
           scheduleLucideIcons();
@@ -5625,6 +5751,7 @@
           const notes = document.getElementById('productNotes').value.trim();
           if (!name) return;
           const normName = name.toLowerCase();
+          const normNotes = notes.toLowerCase();
 
           if (editId) {
             const size = sizeRaw;
@@ -5634,26 +5761,29 @@
               const xCode = String(x.code || '').trim().toUpperCase();
               const xName = String(x.name || '').trim().toLowerCase();
               const xSize = String(x.size || '').trim().toLowerCase();
+              const xNotes = String(x.notes || '').trim().toLowerCase();
               return code
-                ? (xCode === code && xSize === normSize)
-                : (!xCode && xName === normName && xSize === normSize);
+                ? (xCode === code && xName === normName && xSize === normSize && xNotes === normNotes)
+                : (!xCode && xName === normName && xSize === normSize && xNotes === normNotes);
             });
             if (dupPair) {
               showToast(code
-                ? `Kode "${code}" dengan size "${size || '-'}" sudah ada di master data.`
-                : `Barang "${name}" dengan size "${size || '-'}" sudah ada di master data.`, 'warning');
+                ? `Kode "${code}" dengan jenis "${name}", size "${size || '-'}", dan keterangan yang sama sudah ada.`
+                : `Barang "${name}" dengan size "${size || '-'}" dan keterangan yang sama sudah ada.`, 'warning');
               return;
             }
             const p = state.products.find(x => x.id === editId);
             if (p) {
               const oldCode = String(p.code || '').trim().toUpperCase();
+              const oldName = String(p.name || '').trim().toLowerCase();
               const oldSize = String(p.size || '').trim().toLowerCase();
               Object.assign(p, { code, name, size, unit, stdKg, notes });
               if (oldCode && oldCode !== code) {
                 state.packings.forEach(pk => {
                   const pkCode = String(pk.productCode || '').trim().toUpperCase();
+                  const pkName = String(pk.product || pk.name || '').trim().toLowerCase();
                   const pkSize = String(pk.size || '').trim().toLowerCase();
-                  if (pkCode === oldCode && (!oldSize || pkSize === oldSize)) {
+                  if (pkCode === oldCode && pkName === oldName && (!oldSize || pkSize === oldSize)) {
                     pk.productCode = code;
                   }
                 });
@@ -5672,9 +5802,10 @@
                 const xCode = String(x.code || '').trim().toUpperCase();
                 const xName = String(x.name || '').trim().toLowerCase();
                 const xSize = String(x.size || '').trim().toLowerCase();
+                const xNotes = String(x.notes || '').trim().toLowerCase();
                 return code
-                  ? (xCode === code && xSize === normSz)
-                  : (!xCode && xName === normName && xSize === normSz);
+                  ? (xCode === code && xName === normName && xSize === normSz && xNotes === normNotes)
+                  : (!xCode && xName === normName && xSize === normSz && xNotes === normNotes);
               });
               if (dupPair) {
                 skipped++;
@@ -5685,8 +5816,8 @@
             });
             if (added === 0) {
               showToast(code
-                ? `Kode "${code}" dengan size tersebut sudah ada di master data.`
-                : `Barang "${name}" dengan size tersebut sudah ada di master data.`, 'warning');
+                ? `Kode "${code}" dengan jenis "${name}", size, dan keterangan yang sama sudah ada.`
+                : `Barang "${name}" dengan size dan keterangan yang sama sudah ada.`, 'warning');
               return;
             }
             if (added === 1) {
