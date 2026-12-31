@@ -3660,13 +3660,14 @@
             });
         }
 
-        function getAvailableStockForCatalogProduct(prod) {
+        function getAvailableStockForCatalogProduct(prod, ownerId) {
             try {
                 const raw = localStorage.getItem('stokpack_inventory_v1');
                 if (!raw) return null;
                 const sp = JSON.parse(raw);
                 if (!sp || !Array.isArray(sp.packings)) return null;
 
+                const filterOwnerId = String(ownerId || '').trim();
                 const normKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
                 const tName = normKey(prod.name || prod.nama);
                 const tSpec = normKey(prod.spec || prod.size || '');
@@ -3687,6 +3688,7 @@
                     if (!pk) return;
                     if (pk.id) packingMap[pk.id] = pk;
                     if (pk.archived) return;
+                    if (filterOwnerId && String(pk.ownerId || '') !== filterOwnerId) return;
                     if (isMatch(pk.product || pk.name || pk.nama, pk.size || pk.ukuran)) {
                         matched = true;
                         const c = Number(pk.cartons != null ? pk.cartons : (pk.qty || 0)) || 0;
@@ -3699,6 +3701,8 @@
                 (Array.isArray(sp.outbounds) ? sp.outbounds : []).forEach(o => {
                     if (!o || o.archived) return;
                     const pk = o.packingId ? packingMap[o.packingId] : null;
+                    const oOwnerId = String(o.ownerId || (pk ? pk.ownerId : '') || '');
+                    if (filterOwnerId && oOwnerId !== filterOwnerId) return;
                     const oName = o.product || o.name || o.nama || (pk ? (pk.product || pk.name || pk.nama) : '');
                     const oSize = (o.size !== undefined && o.size !== null) ? o.size : (pk ? (pk.size || pk.ukuran || '') : '');
                     if (isMatch(oName, oSize)) {
@@ -3709,7 +3713,7 @@
                     }
                 });
 
-                if (!matched) return null;
+                if (!matched) return filterOwnerId ? { remMc: 0, remKg: 0 } : null;
                 const remMc = Math.max(0, Math.round((inMc - outMc) * 100) / 100);
                 const remKg = Math.max(0, Math.round((inKg - outKg) * 100) / 100);
                 return {
@@ -3733,7 +3737,7 @@
             const unit = prod.unit || 'Box';
             const isWeightOrPieceUnit = (unit === 'Kg' || unit === 'Ton' || unit === 'Ekor');
             const prodNet = Number(prod.mcNet || prod.stdKg || 0);
-            const avail = getAvailableStockForCatalogProduct(prod);
+            const avail = getAvailableStockForCatalogProduct(prod, opts.ownerId || '');
             let autoQty = 1;
             let autoManualNet = 0;
             let autoManualNetEdited = false;
@@ -3744,6 +3748,8 @@
                 if (avail.remMc > 0) {
                     autoQty = avail.remMc;
                 } else if (avail.remKg > 0) {
+                    autoQty = 0;
+                } else if (opts.ownerId) {
                     autoQty = 0;
                 }
                 if (avail.remKg > 0) {
@@ -3819,8 +3825,9 @@
         // === MULTI-SELECT KATALOG PRODUK (Urutan sesuai klik pertama -> terakhir) ===
         let catalogMultiSelectedIds = [];
 
-        function getCatalogStockSnapshotMap() {
+        function getCatalogStockSnapshotMap(ownerId) {
             const spStockMap = {};
+            const filterOwnerId = String(ownerId || '').trim();
             const normKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
             try {
                 const rawSp = localStorage.getItem('stokpack_inventory_v1');
@@ -3846,6 +3853,7 @@
                             if (!pk) return;
                             if (pk.id) packingMap[pk.id] = pk;
                             if (pk.archived) return;
+                            if (filterOwnerId && String(pk.ownerId || '') !== filterOwnerId) return;
                             const n = normKey(pk.product || pk.name || pk.nama);
                             const s = normKey(pk.size || pk.ukuran);
                             if (!n) return;
@@ -3860,6 +3868,8 @@
                         (sp.outbounds || []).forEach(ob => {
                             if (!ob || ob.archived) return;
                             const pk = ob.packingId ? packingMap[ob.packingId] : null;
+                            const obOwnerId = String(ob.ownerId || (pk ? pk.ownerId : '') || '');
+                            if (filterOwnerId && obOwnerId !== filterOwnerId) return;
                             const n = normKey(ob.product || ob.name || ob.nama || (pk ? (pk.product || pk.name || pk.nama) : ''));
                             const rawSize = (ob.size !== undefined && ob.size !== null) ? ob.size : (pk ? (pk.size || pk.ukuran || '') : '');
                             const s = normKey(rawSize);
@@ -3878,12 +3888,40 @@
             return { spStockMap, normKey };
         }
 
+        function populateCatalogMultiSelectOwners() {
+            const sel = document.getElementById('catalog-ms-owner-filter');
+            if (!sel) return;
+            const editorOwnerEl = document.getElementById('stock-owner-select');
+            const defaultOwner = editorOwnerEl ? String(editorOwnerEl.value || '') : '';
+            const prevVal = sel.value || defaultOwner;
+            let owners = [];
+            try {
+                const rawSp = localStorage.getItem('stokpack_inventory_v1');
+                if (rawSp) {
+                    const sp = JSON.parse(rawSp);
+                    if (sp && Array.isArray(sp.owners)) owners = sp.owners;
+                }
+            } catch (_) {}
+            const opts = ['<option value="">Semua Pemilik</option>'];
+            owners.forEach(o => {
+                if (!o || !o.id) return;
+                opts.push(`<option value="${escapeHtml(o.id)}">${escapeHtml(o.name || o.id)}</option>`);
+            });
+            sel.innerHTML = opts.join('');
+            if (prevVal && owners.some(o => String(o.id) === prevVal)) {
+                sel.value = prevVal;
+            } else {
+                sel.value = '';
+            }
+        }
+
         function openCatalogMultiSelectModal() {
             const modal = document.getElementById('catalog-multi-select-modal');
             if (!modal) return;
             catalogMultiSelectedIds = [];
             const searchEl = document.getElementById('catalog-ms-search');
             if (searchEl) searchEl.value = '';
+            populateCatalogMultiSelectOwners();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             renderCatalogMultiSelectList();
@@ -3921,11 +3959,29 @@
             const applyBtn = document.getElementById('catalog-ms-apply-btn');
             const previewEl = document.getElementById('catalog-ms-order-preview');
             const searchEl = document.getElementById('catalog-ms-search');
+            const ownerEl = document.getElementById('catalog-ms-owner-filter');
+            const inStockOnlyEl = document.getElementById('catalog-ms-instock-only');
             if (!listEl) return;
 
             const products = getProductsList();
             const q = String(searchEl ? searchEl.value : '').trim().toLowerCase();
-            const { spStockMap, normKey } = getCatalogStockSnapshotMap();
+            const ownerId = ownerEl ? String(ownerEl.value || '').trim() : '';
+            const inStockOnly = Boolean(inStockOnlyEl && inStockOnlyEl.checked);
+            const { spStockMap, normKey } = getCatalogStockSnapshotMap(ownerId);
+            const hasSpCache = Boolean(localStorage.getItem('stokpack_inventory_v1'));
+
+            const getItemStockMeta = (p) => {
+                const nKey = normKey(p.name || p.nama);
+                const sKey = normKey(p.spec || p.size);
+                // Jika produk punya size/spec, wajib cocokkan exact name|size (jangan fallback ke total semua size!)
+                const spInfo = sKey ? (spStockMap[nKey + '|' + sKey] || null) : spStockMap[nKey];
+                const finalUnit = spInfo ? spInfo.unit : (p.unit || 'MC');
+                const isKgUnit = String(finalUnit).toLowerCase() === 'kg';
+                const finalStock = spInfo
+                    ? ((isKgUnit || (spInfo.stock === 0 && spInfo.kg > 0)) ? spInfo.kg : spInfo.stock)
+                    : (hasSpCache ? 0 : (p.stock != null ? Number(p.stock) : 0));
+                return { finalUnit, finalStock: Math.max(0, finalStock) };
+            };
 
             const totalSelected = catalogMultiSelectedIds.length;
             if (countEl) countEl.textContent = String(totalSelected);
@@ -3956,35 +4012,26 @@
                 const nameCmp = String(a.name || a.nama || '').trim().localeCompare(String(b.name || b.nama || '').trim(), 'id', { sensitivity: 'base', numeric: true });
                 if (nameCmp !== 0) return nameCmp;
                 return String(a.spec || a.size || '').trim().localeCompare(String(b.spec || b.size || '').trim(), 'id', { sensitivity: 'base', numeric: true });
-            }).filter(p => {
+            }).map(p => ({ p, meta: getItemStockMeta(p) })).filter(({ p, meta }) => {
+                if (inStockOnly && meta.finalStock <= 0) return false;
                 if (!q) return true;
                 const hay = `${p.name || ''} ${p.spec || ''} ${p.size || ''} ${p.unit || ''}`.toLowerCase();
                 return hay.includes(q);
             });
 
             if (sortedProducts.length === 0) {
-                listEl.innerHTML = `<div class="py-10 px-4 text-center text-xs text-slate-400">Produk tidak ditemukan.</div>`;
+                listEl.innerHTML = `<div class="py-10 px-4 text-center text-xs text-slate-400">Produk tidak ditemukan${ownerId ? ' untuk pemilik ini' : ''}.</div>`;
                 return;
             }
 
-            listEl.innerHTML = sortedProducts.map(p => {
+            listEl.innerHTML = sortedProducts.map(({ p, meta }) => {
                 const idStr = String(p.id);
                 const orderIdx = catalogMultiSelectedIds.indexOf(idStr);
                 const isSelected = orderIdx !== -1;
                 const specLabel = p.spec ? ` (${p.spec})` : '';
                 const currLabel = p.currency === 'USD' ? '$' : 'Rp';
                 const priceLabel = Number(p.price) > 0 ? `${currLabel} ${formatPlainNumber(p.price, p.currency || 'IDR')}` : '';
-
-                const nKey = normKey(p.name || p.nama);
-                const sKey = normKey(p.spec || p.size);
-                // Jika produk punya size/spec, wajib cocokkan exact name|size (jangan fallback ke total semua size!)
-                const spInfo = sKey ? (spStockMap[nKey + '|' + sKey] || null) : spStockMap[nKey];
-                const finalUnit = spInfo ? spInfo.unit : (p.unit || 'MC');
-                const isKgUnit = String(finalUnit).toLowerCase() === 'kg';
-                const hasSpCache = Object.keys(spStockMap).length > 0;
-                const finalStock = spInfo
-                    ? ((isKgUnit || (spInfo.stock === 0 && spInfo.kg > 0)) ? spInfo.kg : spInfo.stock)
-                    : (hasSpCache ? 0 : (p.stock != null ? Number(p.stock) : 0));
+                const { finalUnit, finalStock } = meta;
 
                 return `<button type="button" onclick="toggleCatalogMultiSelectItem('${escapeHtml(idStr)}')" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition cursor-pointer ${isSelected ? 'bg-ocean-50/90 hover:bg-ocean-100/80 ring-1 ring-inset ring-ocean-300' : 'hover:bg-slate-50'}">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -4001,11 +4048,13 @@
 
         function applyCatalogMultiSelect() {
             if (!catalogMultiSelectedIds.length) return;
+            const ownerEl = document.getElementById('catalog-ms-owner-filter');
+            const ownerId = ownerEl ? String(ownerEl.value || '').trim() : '';
             const orderedIds = [...catalogMultiSelectedIds];
             let addedCount = 0;
 
             orderedIds.forEach(id => {
-                if (applySelectedProductCatalog(id, { skipRender: true, silent: true })) {
+                if (applySelectedProductCatalog(id, { skipRender: true, silent: true, ownerId })) {
                     addedCount++;
                 }
             });
