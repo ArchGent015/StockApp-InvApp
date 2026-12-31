@@ -3444,7 +3444,8 @@
                     if (Array.isArray(parsed)) local = parsed;
                 }
             } catch (e) {}
-            // Ambil master data barang terbaru langsung dari StockPack agar setiap edit di StockPack otomatis ter-update
+
+            // Ambil master data barang terbaru langsung dari StockPack sebagai sumber utama
             let spProducts = [];
             try {
                 const rawSp = localStorage.getItem('stokpack_inventory_v1');
@@ -3454,107 +3455,112 @@
                 }
             } catch (e) {}
 
-            const spById = new Map();
-            const spByKey = new Map();
-            spProducts.forEach(spP => {
-                if (!spP) return;
-                const spId = String(spP.id || '').trim();
-                const spName = String(spP.name || spP.nama || '').trim();
-                const spSpec = String(spP.size || spP.spec || '').trim();
-                if (!spName) return;
-                if (spId) spById.set(spId, spP);
-                spByKey.set(spName.toLowerCase() + '|' + spSpec.toLowerCase(), spP);
-            });
+            const invMeta = base.concat(local);
 
+            // Jika StockPack memiliki master data barang, jadikan StockPack sebagai sumber utama
+            // sehingga item lama/duplikat yang sudah dihapus di StockPack tidak muncul lagi di Invoice.
+            if (spProducts.length > 0) {
+                const invById = new Map();
+                const invByKey = new Map();
+                const invByNameSize = new Map();
+
+                invMeta.forEach(p => {
+                    if (!p) return;
+                    const pId = String(p.id || '').trim();
+                    const spRefId = String(p.stockpackId || '').trim();
+                    const pName = String(p.name || p.nama || '').trim().toLowerCase();
+                    const pSpec = String(p.spec || p.size || '').trim().toLowerCase();
+                    const pCode = String(p.code || '').trim().toLowerCase();
+                    const pNotes = String(p.notes || '').trim().toLowerCase();
+                    if (!pName) return;
+
+                    const pickBest = (existing, candidate) => {
+                        if (!existing) return candidate;
+                        const ePrice = Number(existing.price || 0);
+                        const cPrice = Number(candidate.price || 0);
+                        if (cPrice > 0 && ePrice <= 0) return candidate;
+                        return existing;
+                    };
+
+                    if (pId) invById.set(pId, pickBest(invById.get(pId), p));
+                    if (spRefId) invById.set(spRefId, pickBest(invById.get(spRefId), p));
+                    const fullKey = pName + '|' + pSpec + '|' + pCode + '|' + pNotes;
+                    invByKey.set(fullKey, pickBest(invByKey.get(fullKey), p));
+                    const nsKey = pName + '|' + pSpec;
+                    invByNameSize.set(nsKey, pickBest(invByNameSize.get(nsKey), p));
+                });
+
+                const seen = new Set();
+                const synced = [];
+
+                spProducts.forEach(spP => {
+                    if (!spP) return;
+                    const spId = String(spP.id || '').trim();
+                    const spName = String(spP.name || spP.nama || '').trim();
+                    if (!spName) return;
+                    const spSpec = String(spP.size != null ? spP.size : (spP.spec != null ? spP.spec : '')).trim();
+                    const spCode = String(spP.code || '').trim();
+                    const spNotes = String(spP.notes || '').trim();
+
+                    const dedupKey = spName.toLowerCase() + '|' + spSpec.toLowerCase() + '|' + spCode.toLowerCase() + '|' + spNotes.toLowerCase();
+                    if (seen.has(dedupKey)) return;
+                    seen.add(dedupKey);
+
+                    // Pertahankan harga & mata uang yang sudah diatur di Invoice (prioritas ID, full key, nama|size)
+                    const invMatch = (spId ? invById.get(spId) : null)
+                        || invByKey.get(dedupKey)
+                        || invByNameSize.get(spName.toLowerCase() + '|' + spSpec.toLowerCase())
+                        || null;
+
+                    const spStdKg = Number(spP.stdKg || spP.mcNet || 0);
+                    const invNet = invMatch ? Number(invMatch.mcNet || invMatch.stdKg || 0) : 0;
+                    const finalNet = spStdKg > 0 ? spStdKg : invNet;
+
+                    synced.push({
+                        id: spId || (invMatch ? invMatch.id : ('sp_' + dedupKey)),
+                        stockpackId: spId || undefined,
+                        code: spCode,
+                        name: spName,
+                        spec: spSpec,
+                        unit: spP.unit || (invMatch && invMatch.unit) || 'MC',
+                        mcNet: finalNet,
+                        stdKg: finalNet,
+                        notes: spNotes,
+                        price: invMatch ? Number(invMatch.price || 0) : 0,
+                        currency: (invMatch && invMatch.currency) ? invMatch.currency : 'IDR'
+                    });
+                });
+
+                return synced;
+            }
+
+            // Fallback jika StockPack belum punya data barang di perangkat ini
             const seen = new Map();
             const merged = [];
-            const seenSpIds = new Set();
-
-            base.concat(local).forEach(p => {
+            invMeta.forEach(p => {
                 if (!p) return;
-                const origName = String(p.name || p.nama || '').trim();
-                const origSpec = String(p.spec || p.size || '').trim();
-                if (!origName) return;
-
-                // Cocokkan dengan data terbaru dari StockPack (prioritas ID, lalu nama|size)
-                const spMatch = spById.get(String(p.id || '').trim())
-                    || spById.get(String(p.stockpackId || '').trim())
-                    || spByKey.get(origName.toLowerCase() + '|' + origSpec.toLowerCase())
-                    || null;
-
-                const finalItem = Object.assign({}, p);
-                if (spMatch) {
-                    if (spMatch.id) seenSpIds.add(String(spMatch.id));
-                    finalItem.name = String(spMatch.name || spMatch.nama || origName).trim();
-                    finalItem.spec = String(spMatch.size != null ? spMatch.size : (spMatch.spec != null ? spMatch.spec : origSpec)).trim();
-                    if (spMatch.unit) finalItem.unit = spMatch.unit;
-                    if (spMatch.code != null) finalItem.code = spMatch.code;
-                    if (spMatch.notes != null) finalItem.notes = spMatch.notes;
-                    const spStdKg = Number(spMatch.stdKg || spMatch.mcNet || 0);
-                    if (spStdKg > 0) {
-                        finalItem.mcNet = spStdKg;
-                        finalItem.stdKg = spStdKg;
-                    }
-                }
-
-                const key = String(finalItem.name || '').trim().toLowerCase()
-                    + '|' + String(finalItem.spec || finalItem.size || '').trim().toLowerCase()
-                    + '|' + String(finalItem.code || '').trim().toLowerCase()
-                    + '|' + String(finalItem.notes || '').trim().toLowerCase();
-
+                const pName = String(p.name || p.nama || '').trim();
+                if (!pName) return;
+                const pSpec = String(p.spec || p.size || '').trim();
+                const pCode = String(p.code || '').trim();
+                const pNotes = String(p.notes || '').trim();
+                const key = pName.toLowerCase() + '|' + pSpec.toLowerCase() + '|' + pCode.toLowerCase() + '|' + pNotes.toLowerCase();
                 if (seen.has(key)) {
                     const existing = seen.get(key);
-                    const newNet = Number(finalItem.mcNet || finalItem.stdKg || 0);
-                    if (newNet > 0 && Number(existing.mcNet || 0) <= 0) {
-                        existing.mcNet = newNet;
-                    }
-                    if ((!existing.spec || existing.spec === '') && (finalItem.spec || finalItem.size)) {
-                        existing.spec = finalItem.spec || finalItem.size;
-                    }
-                    if ((!existing.unit || existing.unit === '') && finalItem.unit) {
-                        existing.unit = finalItem.unit;
-                    }
-                    if (Number(finalItem.price || 0) > 0 && Number(existing.price || 0) <= 0) {
-                        existing.price = finalItem.price;
-                        existing.currency = finalItem.currency || existing.currency;
+                    const newNet = Number(p.mcNet || p.stdKg || 0);
+                    if (newNet > 0 && Number(existing.mcNet || 0) <= 0) existing.mcNet = newNet;
+                    if (Number(p.price || 0) > 0 && Number(existing.price || 0) <= 0) {
+                        existing.price = p.price;
+                        existing.currency = p.currency || existing.currency;
                     }
                     return;
                 }
-                if (Number(finalItem.mcNet || 0) <= 0 && Number(finalItem.stdKg || 0) > 0) {
-                    finalItem.mcNet = Number(finalItem.stdKg);
+                const item = Object.assign({}, p, { name: pName, spec: pSpec });
+                if (Number(item.mcNet || 0) <= 0 && Number(item.stdKg || 0) > 0) {
+                    item.mcNet = Number(item.stdKg);
                 }
-                seen.set(key, finalItem);
-                merged.push(finalItem);
-            });
-
-            // Masukkan barang baru dari StockPack yang belum ada di katalog Invoice
-            spProducts.forEach(spP => {
-                if (!spP) return;
-                const spId = String(spP.id || '').trim();
-                if (spId && seenSpIds.has(spId)) return;
-                const spName = String(spP.name || spP.nama || '').trim();
-                if (!spName) return;
-                const spSpec = String(spP.size || spP.spec || '').trim();
-                const spCode = String(spP.code || '').trim();
-                const spNotes = String(spP.notes || '').trim();
-                const key = spName.toLowerCase() + '|' + spSpec.toLowerCase() + '|' + spCode.toLowerCase() + '|' + spNotes.toLowerCase();
-                if (seen.has(key)) return;
-                const spStdKg = Number(spP.stdKg || spP.mcNet || 0);
-                const added = {
-                    id: spId || ('sp_' + key),
-                    stockpackId: spId || undefined,
-                    code: spCode,
-                    name: spName,
-                    spec: spSpec,
-                    unit: spP.unit || 'MC',
-                    mcNet: spStdKg,
-                    stdKg: spStdKg,
-                    notes: spNotes,
-                    price: 0,
-                    currency: 'IDR'
-                };
-                seen.set(key, added);
-                merged.push(added);
+                seen.set(key, item);
+                merged.push(item);
             });
 
             return merged;
@@ -4084,15 +4090,70 @@
 
             openConfirmModal(
                 'Hapus Produk dari Katalog?',
-                `Apakah Anda yakin ingin menghapus "${prod.name}" dari Katalog Produk?`,
+                `Apakah Anda yakin ingin menghapus "${prod.name}${prod.spec ? ' (' + prod.spec + ')' : ''}" dari Katalog Produk?`,
                 async () => {
-                    if (!window.CloudBridge || !window.CloudBridge.isReady()) return;
                     try {
-                        await window.CloudBridge.deleteProduct(productId);
+                        // 1. Cek jika barang ada di master data StockPack
+                        let blockedByStockPackTx = false;
+                        try {
+                            const rawSp = localStorage.getItem('stokpack_inventory_v1');
+                            if (rawSp) {
+                                const sp = JSON.parse(rawSp);
+                                if (sp && Array.isArray(sp.products)) {
+                                    const spIdx = sp.products.findIndex(x => String(x.id) === String(productId) || String(x.id) === String(prod.stockpackId || ''));
+                                    if (spIdx >= 0) {
+                                        const spPrd = sp.products[spIdx];
+                                        const pCode = String(spPrd.code || '').trim().toUpperCase();
+                                        const pSize = String(spPrd.size || '').trim().toLowerCase();
+                                        const pName = String(spPrd.name || '').trim().toLowerCase();
+                                        const packings = Array.isArray(sp.packings) ? sp.packings : [];
+                                        const used = packings.filter(pk => {
+                                            const pkCode = String(pk.code || pk.productCode || '').trim().toUpperCase();
+                                            const pkSize = String(pk.size || '').trim().toLowerCase();
+                                            const pkName = String(pk.product || '').trim().toLowerCase();
+                                            return (pCode && pkCode === pCode && (!pSize || pkSize === pSize)) ||
+                                                (pkName === pName && pkSize === pSize);
+                                        }).length;
+                                        if (used > 0) {
+                                            blockedByStockPackTx = true;
+                                            showToast(`"${prod.name}${prod.spec ? ' (' + prod.spec + ')' : ''}" masih punya ${used} transaksi packingan di StockPack. Hapus transaksi terkait di StockPack terlebih dahulu.`, 'warning');
+                                            return;
+                                        }
+                                        sp.products.splice(spIdx, 1);
+                                        localStorage.setItem('stokpack_inventory_v1', JSON.stringify(sp));
+                                        if (window.MJMBridge && typeof window.MJMBridge.emit === 'function') {
+                                            window.MJMBridge.emit('CATALOG_SYNCED', { source: 'invoice_product_delete' }, 'invoice');
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (e) {}
+                        if (blockedByStockPackTx) return;
+
+                        // 2. Hapus dari localStorage katalog Invoice
+                        try {
+                            const rawLocal = localStorage.getItem('mjm_invoice_products_v1');
+                            if (rawLocal) {
+                                const arr = JSON.parse(rawLocal);
+                                if (Array.isArray(arr)) {
+                                    const filtered = arr.filter(x => String(x.id) !== String(productId) && String(x.stockpackId || '') !== String(productId));
+                                    localStorage.setItem('mjm_invoice_products_v1', JSON.stringify(filtered));
+                                }
+                            }
+                        } catch (e) {}
+
+                        // 3. Hapus dari CloudBridge / cache cloud jika tersedia
+                        if (window.CloudBridge && typeof window.CloudBridge.deleteProduct === 'function') {
+                            await window.CloudBridge.deleteProduct(productId);
+                        }
+
                         if (String(document.getElementById('product-edit-id').value) === String(productId)) {
                             resetProductForm();
                         }
-                        showToast(`Produk "${prod.name}" dihapus.`, 'info');
+                        updateProductBadge();
+                        populateProductDropdown();
+                        renderProductsTable();
+                        showToast(`Produk "${prod.name}${prod.spec ? ' (' + prod.spec + ')' : ''}" dihapus.`, 'info');
                     } catch (err) {
                         showToast('Gagal menghapus produk: ' + err.message, 'error');
                     }
@@ -7163,7 +7224,7 @@
             const refreshInvoiceCatalogFromStockPack = () => {
                 if (typeof populateStockOwnerDropdown === 'function') populateStockOwnerDropdown();
                 if (typeof updateProductBadge === 'function') updateProductBadge();
-                if (typeof populateProductCatalogDropdown === 'function') populateProductCatalogDropdown();
+                if (typeof populateProductDropdown === 'function') populateProductDropdown();
                 if (typeof renderProductsTable === 'function') renderProductsTable();
             };
 
