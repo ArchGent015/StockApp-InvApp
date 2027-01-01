@@ -929,6 +929,20 @@
       function normKey(s) {
         return String(s ?? '').trim().toLowerCase();
       }
+      function normProdName(s) {
+        return String(s ?? '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .replace(/\s*%\s*/g, '%');
+      }
+      function normSize(s) {
+        return String(s ?? '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .replace(/\s*-\s*/g, '-');
+      }
 
       function getOutboundInfo(o) {
         const pk = o && o.packingId ? state.packings.find(p => p.id === o.packingId) : null;
@@ -2609,16 +2623,17 @@
         let enriched = pRows.map(p => {
           let remKg = 0;
           const pCode = String(p.code || '').trim().toUpperCase();
-          const pName = String(p.name || '').trim().toLowerCase();
-          const pSize = String(p.size || '').trim().toLowerCase();
-          const multiSizeCount = pCode ? (codeCountMap[pCode] || 1) : (noCodeNameCountMap[pName] || 1);
+          const pName = normProdName(p.name);
+          const pSize = normSize(p.size);
+          const multiSizeCount = pCode ? (codeCountMap[pCode] || 1) : (noCodeNameCountMap[String(p.name || '').trim().toLowerCase()] || 1);
           state.packings.forEach(pk => {
             const pkCode = getProductCode(pk).toUpperCase();
-            const pkName = String(pk.product || '').trim().toLowerCase();
-            const pkSize = String(pk.size || '').trim().toLowerCase();
+            const pkName = normProdName(pk.product);
+            const pkSize = normSize(pk.size);
+            const sizeMatch = !pSize || pkSize === pSize;
             const nameMatch = !pName || pkName === pName;
-            const matchByCode = pCode && pkCode === pCode && nameMatch && (!pSize || pkSize === pSize);
-            const matchByName = !pCode && pName && pkName === pName && (!pSize || pkSize === pSize);
+            const matchByCode = pCode && pkCode === pCode && nameMatch && sizeMatch;
+            const matchByName = pName && pkName === pName && sizeMatch;
             if (matchByCode || matchByName) {
               remKg += getPackingBalance(pk.id).remKg;
             }
@@ -6430,12 +6445,16 @@
             openModal('productModal');
           } else if (btn.dataset.action === 'delete-product') {
             const pCode = String(prd.code || '').trim().toUpperCase();
-            const pSize = String(prd.size || '').trim().toLowerCase();
+            const pName = normProdName(prd.name);
+            const pSize = normSize(prd.size);
             const used = state.packings.filter(pk => {
               const pkCode = getProductCode(pk).toUpperCase();
-              const pkSize = String(pk.size || '').trim().toLowerCase();
-              return (pCode && pkCode === pCode && (!pSize || pkSize === pSize)) ||
-                ((pk.product || '').trim().toLowerCase() === (prd.name || '').trim().toLowerCase() && pkSize === pSize);
+              const pkName = normProdName(pk.product);
+              const pkSize = normSize(pk.size);
+              const sizeMatch = !pSize || pkSize === pSize;
+              const matchByCode = pCode && pkCode === pCode && (!pName || pkName === pName) && sizeMatch;
+              const matchByName = pName && pkName === pName && sizeMatch;
+              return matchByCode || matchByName;
             }).length;
             if (used > 0) {
               showToast(`Tidak dapat dihapus: masih ada ${used} transaksi packingan "${prd.name}${prd.size ? ' (' + prd.size + ')' : ''}".`, 'warning');
