@@ -2616,7 +2616,8 @@
             const pkCode = getProductCode(pk).toUpperCase();
             const pkName = String(pk.product || '').trim().toLowerCase();
             const pkSize = String(pk.size || '').trim().toLowerCase();
-            const matchByCode = pCode && pkCode === pCode && (!pSize || pkSize === pSize);
+            const nameMatch = !pName || pkName === pName;
+            const matchByCode = pCode && pkCode === pCode && nameMatch && (!pSize || pkSize === pSize);
             const matchByName = !pCode && pName && pkName === pName && (!pSize || pkSize === pSize);
             if (matchByCode || matchByName) {
               remKg += getPackingBalance(pk.id).remKg;
