@@ -4309,6 +4309,35 @@
             }
             return 0;
           };
+          const KDP_SIZE_ORDER = [
+            '03-05 A', '05-1 A', '1-2 A', '2-4 A', '4 UP A',
+            '03-05 B', '05-1 B', '1-2 B', '2-4 B', '4 UP B'
+          ];
+          const normalizeKdpSize = (size) => {
+            return String(size || '')
+              .trim()
+              .toUpperCase()
+              .replace(/\s+/g, ' ')
+              .replace(/\b0\.3\b/g, '03')
+              .replace(/\b0\.5\b/g, '05');
+          };
+          const getKdpSizeRank = (size) => {
+            const s = normalizeKdpSize(size);
+            const idx = KDP_SIZE_ORDER.indexOf(s);
+            return idx === -1 ? KDP_SIZE_ORDER.length : idx;
+          };
+          const isKdpProduct = (name, code) => {
+            const n = String(name || '').trim().toUpperCase();
+            const c = String(code || '').trim().toUpperCase();
+            return n.includes('KDP UTUH') || c === 'KDP' || n === 'KDP';
+          };
+          const compareKdpSize = (aName, aCode, aSize, bName, bCode, bSize) => {
+            if (isKdpProduct(aName, aCode) && isKdpProduct(bName, bCode)) {
+              const diff = getKdpSizeRank(aSize) - getKdpSizeRank(bSize);
+              if (diff !== 0) return diff;
+            }
+            return 0;
+          };
           let maxMatrixCols = 0;
           currentPreviewMode = mode;
           const layoutSwitchEl = document.getElementById('previewLayoutSwitch');
@@ -4423,7 +4452,7 @@
                 (Number(a.isKgOnly) - Number(b.isKgOnly)) || a.name.localeCompare(b.name)
               );
               productGroups.forEach(g => {
-                g.items.sort((a, b) => compareLayurCode(a.name, a.code, b.name, b.code) || String(a.size).localeCompare(String(b.size)) || String(a.code).localeCompare(String(b.code)));
+                g.items.sort((a, b) => compareLayurCode(a.name, a.code, b.name, b.code) || compareKdpSize(a.name, a.code, a.size, b.name, b.code, b.size) || String(a.size).localeCompare(String(b.size)) || String(a.code).localeCompare(String(b.code)));
               });
               const items = productGroups.flatMap(g => g.items);
               if (items.length * 2 > maxMatrixCols) maxMatrixCols = items.length * 2;
@@ -4742,7 +4771,7 @@
                 .sort((a, b) => {
                   const aKgOnly = a.b.remCartons <= 0 && a.b.remKg > 0.001;
                   const bKgOnly = b.b.remCartons <= 0 && b.b.remKg > 0.001;
-                  return (Number(aKgOnly) - Number(bKgOnly)) || compareLayurCode(a.p.product, getProductCode(a.p), b.p.product, getProductCode(b.p)) || a.p.date.localeCompare(b.p.date) || a.p.product.localeCompare(b.p.product);
+                  return (Number(aKgOnly) - Number(bKgOnly)) || compareLayurCode(a.p.product, getProductCode(a.p), b.p.product, getProductCode(b.p)) || a.p.date.localeCompare(b.p.date) || a.p.product.localeCompare(b.p.product) || compareKdpSize(a.p.product, getProductCode(a.p), a.p.size, b.p.product, getProductCode(b.p), b.p.size);
                 });
               if (rows.length === 0) return '';
               const subMc = rows.reduce((s, x) => s + x.b.remCartons, 0);
@@ -4958,6 +4987,7 @@
                   .sort((a, b) =>
                     compareLayurCode(a.product, a.code, b.product, b.code)
                     || String(a.product || '').localeCompare(String(b.product || ''), 'id', { numeric: true, sensitivity: 'base' })
+                    || compareKdpSize(a.product, a.code, a.size, b.product, b.code, b.size)
                     || String(a.size || '').localeCompare(String(b.size || ''), 'id', { numeric: true, sensitivity: 'base' })
                     || String(a.code || '').localeCompare(String(b.code || ''), 'id', { numeric: true, sensitivity: 'base' })
                   );
@@ -5199,6 +5229,7 @@
                   return (Number(aKgOnly) - Number(bKgOnly))
                     || compareLayurCode(a.product, a.code, b.product, b.code)
                     || String(a.product || '').localeCompare(String(b.product || ''), 'id', { numeric: true, sensitivity: 'base' })
+                    || compareKdpSize(a.product, a.code, a.size, b.product, b.code, b.size)
                     || String(a.size || '').localeCompare(String(b.size || ''), 'id', { numeric: true, sensitivity: 'base' })
                     || String(a.code || '').localeCompare(String(b.code || ''), 'id', { numeric: true, sensitivity: 'base' });
                 });
@@ -5361,7 +5392,7 @@
                     .sort((a, b) => {
                       const aKgOnly = a.remMc <= 0 && a.remKg > 0.001;
                       const bKgOnly = b.remMc <= 0 && b.remKg > 0.001;
-                      return (Number(aKgOnly) - Number(bKgOnly)) || compareLayurCode(a.product, a.code, b.product, b.code) || a.product.localeCompare(b.product) || a.size.localeCompare(b.size) || a.date.localeCompare(b.date);
+                      return (Number(aKgOnly) - Number(bKgOnly)) || compareLayurCode(a.product, a.code, b.product, b.code) || a.product.localeCompare(b.product) || compareKdpSize(a.product, a.code, a.size, b.product, b.code, b.size) || a.size.localeCompare(b.size) || a.date.localeCompare(b.date);
                     });
 
                   if (items.length === 0) return '';
@@ -5576,7 +5607,7 @@
                 sizeMap[ev.size].rows.push(ev);
                 if (ev.mc !== 0 && ev.unit) sizeMap[ev.size].units.add(ev.unit.toUpperCase());
               });
-              const sizeGroups = Object.values(sizeMap).sort((a, b) => (isLayurProduct(pName, '') ? (getLayurCodeRank(a.size) - getLayurCodeRank(b.size)) : 0) || a.size.localeCompare(b.size));
+              const sizeGroups = Object.values(sizeMap).sort((a, b) => (isLayurProduct(pName, '') ? (getLayurCodeRank(a.size) - getLayurCodeRank(b.size)) : 0) || (isKdpProduct(pName, '') ? (getKdpSizeRank(a.size) - getKdpSizeRank(b.size)) : 0) || a.size.localeCompare(b.size));
               if (sizeGroups.length > maxSizeTables) maxSizeTables = sizeGroups.length;
 
               let prodInMc = 0, prodOutMc = 0, prodInKg = 0, prodOutKg = 0;
